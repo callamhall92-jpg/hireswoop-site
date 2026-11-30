@@ -1,1 +1,32 @@
-{"guides": []}
+{
+ "guides": [
+  {
+   "slug": "hiring-a-mini-digger-for-the-first-time",
+   "title": "Hiring a mini digger for the first time",
+   "description": "How to choose the size, what to ask the hire company, and the checks for buried cables and pipes to make before you dig.",
+   "date": "2026-11-30",
+   "hook": "The gate decides which digger you can hire. Measure the narrowest point between the road and the dig before you ring anyone.\n\nThen find out what is buried. Plans only show roughly where cables run, so the HSE says to trace them with a locator and confirm by hand before a machine goes near.\n\nOur guide covers sizes, what to ask the hire shop and how to avoid extra charges."
+  },
+  {
+   "slug": "scaffold-tower-height-and-who-can-put-one-up",
+   "title": "Scaffold tower hire: the height you need and who can put it up",
+   "description": "How to specify a scaffold tower, who is allowed to assemble it, and the HSE rules on stability, moving and inspection.",
+   "date": "2026-11-30",
+   "hook": "A scaffold tower should only be put up by someone trained to do it. That is the HSE's position, and it applies to the small alloy towers hire shops rent out every day.\n\nIt also has to come down to 4 metres before you move it, and be inspected every 7 days on construction work where someone could fall 2 metres or more.\n\nOur guide covers choosing the height, the two safe assembly methods and what to ask the hire company."
+  },
+  {
+   "slug": "towing-a-hired-trailer-licence-and-weight-rules",
+   "title": "Towing a hired trailer or plant: licence and weight rules",
+   "description": "What a car licence lets you tow, how to check your vehicle's limits, and what to check before you leave the hire yard.",
+   "date": "2026-11-30",
+   "hook": "If you passed your car test from 1997 onwards, you can tow a trailer of up to 3,500kg. The extra test was dropped in December 2021.\n\nYour vehicle is a different matter. Its plate gives a maximum weight for car and trailer combined, and a digger on a plant trailer gets there quickly.\n\nOur guide covers licences, weights, brakes and the checks to make before you leave the yard."
+  },
+  {
+   "slug": "sanding-a-wooden-floor-with-hired-sanders",
+   "title": "Sanding a wooden floor with hired sanders",
+   "description": "Which sanders to hire, how the hire and the sanding sheets are priced, how long to book, and how to control the dust.",
+   "date": "2026-11-30",
+   "hook": "Sanding a floor takes two machines: a drum sander for the main area and an edger for the strip along the skirting. Most hire shops price them as a pair.\n\nThe sheets are charged on top, and the dust needs more than a paper mask. The HSE points to on-tool extraction and an FFP3.\n\nOur guide covers the machines, the real cost and how long to book them for."
+  }
+ ]
+}
