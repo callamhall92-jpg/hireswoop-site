@@ -401,6 +401,7 @@ class Site:
                    f'<main id="main" class="wrap page"><h1 id="s-title">Search</h1>{search_form(compact=True)}<div id="s-results" class="results" aria-live="polite"></div>'
                    '<noscript><p>Browse <a href="/hire/">all tool categories</a>.</p></noscript></main><script src="/search.js" defer></script>', private=True)
         for path, h, p in (("/confirmed/", "Email confirmed", "Thanks. Your email address is confirmed and your request is on its way."),
+                           ("/unsubscribed/", "You're unsubscribed", "We won't email that address again. To have a listing changed or removed, email us."),
                            ("/404.html", "Page not found", "That page does not exist or has moved.")):
             self.write(path, f"{h} | Hireswoop", p, f'<main id="main" class="wrap doc"><h1>{h}</h1><p class="lede">{p}</p><p><a class="btn" href="/">Back to the homepage</a></p></main>', private=True)
 

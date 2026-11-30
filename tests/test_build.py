@@ -94,7 +94,7 @@ def test_hidden_from_search_engines_until_launched(tmp_path):
 def test_private_pages_are_never_indexed_measured_or_in_the_sitemap(tmp_path):
     site, out = make(tmp_path, launched=True, analytics_token="abc123")
     sitemap = (out / "sitemap.xml").read_text()
-    for path in ("/claim/", "/request-a-quote/", "/search/", "/404.html", "/confirmed/"):
+    for path in ("/claim/", "/request-a-quote/", "/search/", "/404.html", "/confirmed/", "/unsubscribed/"):
         page = read(out, path)
         assert build.NOINDEX in page and "cloudflareinsights" not in page and f"{path}</loc>" not in sitemap
     assert "cloudflareinsights" in read(out, "/") and "hs_team" in read(out, "/")
