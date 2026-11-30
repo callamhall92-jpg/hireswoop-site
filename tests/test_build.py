@@ -48,7 +48,8 @@ def test_comparison_orders_by_day_price_and_lists_unpriced(tmp_path):
     page = read(out, "/hire/diggers-and-excavators/mini-digger/tonbridge/")
     assert page.index("Sample Hire One") < page.index("Sample Hire Two") < page.index("Prices on request")
     assert "Lowest day price" in page and "£108" in page and "Checked 5 January 2027" in page
-    assert "from £108 a day" in page
+    assert "from £108 a day" in page and "1.5 tonne, Tonbridge, Checked 5 January 2027" in page
+    assert "1.5 tonne, Checked 5 January 2027" in read(out, "/hire-companies/sample-hire-one/")
     # A price in another area does not leak into this one.
     assert "Sample Hire Four" not in page
 
