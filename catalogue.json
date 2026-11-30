@@ -1,0 +1,1172 @@
+{
+ "categories": [
+  {
+   "slug": "diggers-and-excavators",
+   "name": "Diggers and excavators",
+   "blurb": "Micro, mini and midi diggers",
+   "checks": [
+    "Check the machine's width against your narrowest access point.",
+    "Ask what buckets are included and what delivery and collection cost.",
+    "Ask what fuel level it should come back with, and whether damage waiver is included."
+   ],
+   "tools": [
+    {
+     "slug": "micro-digger",
+     "name": "Micro digger",
+     "desc": "A sub-one-tonne digger narrow enough for a garden gate or a doorway.",
+     "also": [
+      "micro excavator",
+      "0.8 tonne digger"
+     ]
+    },
+    {
+     "slug": "mini-digger",
+     "name": "Mini digger",
+     "desc": "A 1.5 to 3 tonne tracked digger for footings, drainage trenches and garden clearance.",
+     "also": [
+      "mini excavator",
+      "1.5 tonne digger",
+      "1.5t digger"
+     ]
+    },
+    {
+     "slug": "midi-digger",
+     "name": "Midi digger",
+     "desc": "A 5 to 8 tonne excavator for bigger groundworks where a mini digger would be too slow.",
+     "also": [
+      "5 tonne digger",
+      "8 tonne excavator"
+     ]
+    },
+    {
+     "slug": "digger-breaker-attachment",
+     "name": "Breaker attachment",
+     "desc": "A hydraulic hammer that fits a digger for breaking concrete and rock.",
+     "also": [
+      "pecker",
+      "hydraulic breaker"
+     ]
+    },
+    {
+     "slug": "post-hole-auger",
+     "name": "Post hole auger",
+     "desc": "An auger attachment or petrol borer for fence post and planting holes.",
+     "also": [
+      "post hole borer",
+      "earth auger"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "dumpers",
+   "name": "Dumpers",
+   "blurb": "Tracked, skip-loading and site dumpers",
+   "checks": [
+    "Check the dumper's width and the ground it has to cross.",
+    "Ride-on dumpers need a competent operator; ask the hire company what it requires.",
+    "Ask about delivery, collection and fuel."
+   ],
+   "tools": [
+    {
+     "slug": "tracked-dumper",
+     "name": "Tracked dumper",
+     "desc": "A walk-behind tracked barrow for moving spoil over soft or sloping ground.",
+     "also": [
+      "power barrow",
+      "muck truck",
+      "tracked barrow"
+     ]
+    },
+    {
+     "slug": "skip-loading-dumper",
+     "name": "Skip-loading dumper",
+     "desc": "A high-tip dumper that lifts its load high enough to tip into a skip.",
+     "also": [
+      "hi-tip dumper",
+      "high tip dumper"
+     ]
+    },
+    {
+     "slug": "one-tonne-dumper",
+     "name": "1 tonne dumper",
+     "desc": "A small ride-on site dumper for moving soil and aggregate.",
+     "also": [
+      "1t dumper",
+      "site dumper"
+     ]
+    },
+    {
+     "slug": "three-tonne-dumper",
+     "name": "3 tonne dumper",
+     "desc": "A larger site dumper, usually with a swivel skip, for longer runs.",
+     "also": [
+      "3t dumper",
+      "swivel dumper"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "compaction",
+   "name": "Rollers and compaction",
+   "blurb": "Wacker plates, trench rammers, rollers",
+   "checks": [
+    "Match the plate size to the material and the depth of each layer.",
+    "Ask whether a paving pad is available if you're compacting block paving.",
+    "Check the weight if you plan to move it in your own vehicle."
+   ],
+   "tools": [
+    {
+     "slug": "wacker-plate",
+     "name": "Wacker plate",
+     "desc": "A vibrating plate compactor for sub-base, sand and block paving.",
+     "also": [
+      "plate compactor",
+      "vibrating plate",
+      "whacker plate"
+     ]
+    },
+    {
+     "slug": "trench-rammer",
+     "name": "Trench rammer",
+     "desc": "An upright rammer for compacting backfill in narrow trenches.",
+     "also": [
+      "jumping jack",
+      "upright rammer"
+     ]
+    },
+    {
+     "slug": "pedestrian-roller",
+     "name": "Pedestrian roller",
+     "desc": "A walk-behind twin-drum roller for paths, drives and patch repairs.",
+     "also": [
+      "walk-behind roller",
+      "twin drum roller"
+     ]
+    },
+    {
+     "slug": "ride-on-roller",
+     "name": "Ride-on roller",
+     "desc": "A sit-on tandem roller for driveways, car parks and larger areas.",
+     "also": [
+      "80 roller",
+      "120 roller",
+      "tandem roller"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "concrete-and-mixing",
+   "name": "Concrete and mixing",
+   "blurb": "Mixers, pokers, power floats",
+   "checks": [
+    "Check whether the machine is 110V, 240V or petrol.",
+    "Ask what size of mix the drum holds.",
+    "Clean it before return; hardened concrete is usually charged for."
+   ],
+   "tools": [
+    {
+     "slug": "cement-mixer",
+     "name": "Cement mixer",
+     "desc": "An electric or petrol tip-up mixer for mortar and concrete.",
+     "also": [
+      "concrete mixer",
+      "belle mixer"
+     ]
+    },
+    {
+     "slug": "concrete-poker",
+     "name": "Concrete poker",
+     "desc": "A vibrating poker that removes air from freshly poured concrete.",
+     "also": [
+      "vibrating poker",
+      "poker unit"
+     ]
+    },
+    {
+     "slug": "power-float",
+     "name": "Power float",
+     "desc": "A ride-behind trowelling machine that gives a slab a smooth, hard finish.",
+     "also": [
+      "concrete float",
+      "trowelling machine"
+     ]
+    },
+    {
+     "slug": "paddle-mixer",
+     "name": "Paddle mixer",
+     "desc": "A hand-held mixing drill for plaster, adhesive and levelling compound.",
+     "also": [
+      "plaster mixer",
+      "mixing drill"
+     ]
+    },
+    {
+     "slug": "floor-grinder",
+     "name": "Concrete floor grinder",
+     "desc": "A grinder that levels, cleans or removes coatings from a concrete floor.",
+     "also": [
+      "concrete grinder",
+      "floor scabbler"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "breakers-and-drills",
+   "name": "Breakers and drills",
+   "blurb": "Breakers, SDS drills, core drills",
+   "checks": [
+    "Ask which points, chisels or core bits are included and which are charged for wear.",
+    "Check the voltage; site tools are often 110V and need a transformer.",
+    "Check for pipes and cables before you break or drill."
+   ],
+   "tools": [
+    {
+     "slug": "heavy-breaker",
+     "name": "Heavy breaker",
+     "desc": "An electric or petrol breaker for concrete slabs and thick tarmac.",
+     "also": [
+      "kango",
+      "concrete breaker",
+      "jackhammer",
+      "road breaker"
+     ]
+    },
+    {
+     "slug": "medium-breaker",
+     "name": "Medium breaker",
+     "desc": "A lighter breaker for walls, floor tiles and thin concrete.",
+     "also": [
+      "demolition hammer",
+      "kango"
+     ]
+    },
+    {
+     "slug": "sds-drill",
+     "name": "SDS drill",
+     "desc": "A rotary hammer drill for masonry and light chiselling.",
+     "also": [
+      "sds max drill",
+      "hammer drill"
+     ]
+    },
+    {
+     "slug": "core-drill",
+     "name": "Core drill",
+     "desc": "A diamond drill that cuts clean round holes through walls for pipes and flues.",
+     "also": [
+      "diamond core drill",
+      "diamond drill"
+     ]
+    },
+    {
+     "slug": "magnetic-drill",
+     "name": "Magnetic drill",
+     "desc": "A drill that clamps to steel by magnet for accurate holes in beams and plate.",
+     "also": [
+      "mag drill",
+      "rotabroach"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "cutting-and-sawing",
+   "name": "Cutting and sawing",
+   "blurb": "Disc cutters, tile saws, chop saws",
+   "checks": [
+    "Blades are often charged by wear; ask how that is measured.",
+    "Cutting masonry makes harmful dust, so ask for water suppression or dust extraction.",
+    "Tell the hire company what you're cutting so they fit the right blade."
+   ],
+   "tools": [
+    {
+     "slug": "disc-cutter",
+     "name": "Disc cutter",
+     "desc": "A petrol cut-off saw for slabs, kerbs, blocks and steel.",
+     "also": [
+      "stihl saw",
+      "cut off saw",
+      "petrol saw",
+      "con saw"
+     ]
+    },
+    {
+     "slug": "tile-saw",
+     "name": "Tile saw",
+     "desc": "A wet saw with a sliding bed for clean cuts in tiles and porcelain.",
+     "also": [
+      "wet tile cutter",
+      "tile cutter"
+     ]
+    },
+    {
+     "slug": "block-splitter",
+     "name": "Block splitter",
+     "desc": "A lever-operated guillotine that splits block paving and slabs without dust.",
+     "also": [
+      "paving splitter",
+      "block cutter"
+     ]
+    },
+    {
+     "slug": "floor-saw",
+     "name": "Floor saw",
+     "desc": "A walk-behind saw for cutting straight lines in concrete and tarmac.",
+     "also": [
+      "road saw",
+      "concrete floor saw"
+     ]
+    },
+    {
+     "slug": "wall-chaser",
+     "name": "Wall chaser",
+     "desc": "A twin-blade cutter that makes channels in walls for cables and pipes.",
+     "also": [
+      "chasing machine"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "towers-and-ladders",
+   "name": "Towers and ladders",
+   "blurb": "Scaffold towers, podiums, roof ladders",
+   "checks": [
+    "Give the height you need to reach, not the height of the tower.",
+    "Towers should be put up by someone trained to do it; ask what the hire company offers.",
+    "Check whether outriggers or stabilisers are included."
+   ],
+   "tools": [
+    {
+     "slug": "scaffold-tower",
+     "name": "Scaffold tower",
+     "desc": "A mobile aluminium tower for working safely at height, indoors or out.",
+     "also": [
+      "tower scaffold",
+      "alloy tower",
+      "mobile tower"
+     ]
+    },
+    {
+     "slug": "podium-steps",
+     "name": "Podium steps",
+     "desc": "A low-level platform with guard rails for work just above head height.",
+     "also": [
+      "podium",
+      "pecolift"
+     ]
+    },
+    {
+     "slug": "extension-ladder",
+     "name": "Extension ladder",
+     "desc": "A double or triple ladder for short-duration access.",
+     "also": [
+      "triple ladder",
+      "double ladder"
+     ]
+    },
+    {
+     "slug": "roof-ladder",
+     "name": "Roof ladder",
+     "desc": "A ladder with a ridge hook that lies on a pitched roof.",
+     "also": [
+      "cat ladder"
+     ]
+    },
+    {
+     "slug": "stair-tower",
+     "name": "Stairwell tower",
+     "desc": "A tower with adjustable legs for working over a staircase.",
+     "also": [
+      "staircase tower",
+      "stairwell scaffold"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "powered-access",
+   "name": "Powered access",
+   "blurb": "Cherry pickers and scissor lifts",
+   "checks": [
+    "Ask what operator training the hire company requires and whether it offers an operator.",
+    "Give the working height, the outreach and the ground conditions.",
+    "Ask whether a harness and lanyard are supplied."
+   ],
+   "tools": [
+    {
+     "slug": "scissor-lift",
+     "name": "Scissor lift",
+     "desc": "A platform that rises straight up, for indoor fit-out and flat ground.",
+     "also": [
+      "electric scissor lift"
+     ]
+    },
+    {
+     "slug": "cherry-picker",
+     "name": "Cherry picker",
+     "desc": "A boom lift that reaches up and over obstacles.",
+     "also": [
+      "boom lift",
+      "articulated boom"
+     ]
+    },
+    {
+     "slug": "tracked-spider-lift",
+     "name": "Tracked spider lift",
+     "desc": "A narrow tracked boom that fits through a garden gate and levels itself on legs.",
+     "also": [
+      "spider lift",
+      "narrow access platform"
+     ]
+    },
+    {
+     "slug": "van-mounted-platform",
+     "name": "Van-mounted platform",
+     "desc": "A platform on a van or truck, driven to the job on the road.",
+     "also": [
+      "truck mounted platform",
+      "cherry picker van"
+     ]
+    },
+    {
+     "slug": "push-around-lift",
+     "name": "Push-around lift",
+     "desc": "A small vertical lift moved by hand, for one person working indoors.",
+     "also": [
+      "personnel lift",
+      "vertical mast lift"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "garden-and-landscaping",
+   "name": "Garden and landscaping",
+   "blurb": "Rotavators, chippers, stump grinders",
+   "checks": [
+    "Check the machine will fit through your gate and in your vehicle.",
+    "Ask what protective equipment is supplied or needed.",
+    "Petrol machines usually go out full and should come back full."
+   ],
+   "tools": [
+    {
+     "slug": "rotavator",
+     "name": "Rotavator",
+     "desc": "A petrol tiller that breaks up soil for lawns, beds and vegetable plots.",
+     "also": [
+      "rotovator",
+      "tiller",
+      "cultivator"
+     ]
+    },
+    {
+     "slug": "wood-chipper",
+     "name": "Wood chipper",
+     "desc": "A chipper that turns branches and prunings into chippings.",
+     "also": [
+      "garden shredder",
+      "chipper shredder"
+     ]
+    },
+    {
+     "slug": "stump-grinder",
+     "name": "Stump grinder",
+     "desc": "A machine that grinds a tree stump down below ground level.",
+     "also": [
+      "tree stump grinder"
+     ]
+    },
+    {
+     "slug": "turf-cutter",
+     "name": "Turf cutter",
+     "desc": "A machine that lifts turf in even strips.",
+     "also": [
+      "sod cutter"
+     ]
+    },
+    {
+     "slug": "lawn-scarifier",
+     "name": "Lawn scarifier",
+     "desc": "A machine that rakes moss and thatch out of a lawn.",
+     "also": [
+      "scarifier",
+      "lawn raker"
+     ]
+    },
+    {
+     "slug": "hedge-trimmer",
+     "name": "Hedge trimmer",
+     "desc": "A petrol or long-reach trimmer for tall or overgrown hedges.",
+     "also": [
+      "long reach hedge cutter"
+     ]
+    },
+    {
+     "slug": "log-splitter",
+     "name": "Log splitter",
+     "desc": "A hydraulic ram that splits logs for firewood.",
+     "also": [
+      "wood splitter"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "flooring",
+   "name": "Sanding and flooring",
+   "blurb": "Floor sanders, edgers, floor strippers",
+   "checks": [
+    "Sanding sheets are normally sold on top; ask if unused ones are refunded.",
+    "A floor sander and an edger are often cheaper hired together.",
+    "Ask whether the machine has dust collection."
+   ],
+   "tools": [
+    {
+     "slug": "floor-sander",
+     "name": "Floor sander",
+     "desc": "A drum sander for stripping and levelling wooden floors.",
+     "also": [
+      "drum sander",
+      "floorboard sander"
+     ]
+    },
+    {
+     "slug": "edging-sander",
+     "name": "Edging sander",
+     "desc": "A disc sander for the edges and corners a floor sander can't reach.",
+     "also": [
+      "floor edger",
+      "edge sander"
+     ]
+    },
+    {
+     "slug": "floor-stripper",
+     "name": "Floor tile stripper",
+     "desc": "A machine that lifts vinyl, carpet tiles and adhesive from a floor.",
+     "also": [
+      "tile lifter",
+      "floor scraper"
+     ]
+    },
+    {
+     "slug": "floor-polisher",
+     "name": "Floor polisher",
+     "desc": "A rotary machine for scrubbing, buffing and polishing hard floors.",
+     "also": [
+      "floor buffer",
+      "scrubber dryer"
+     ]
+    },
+    {
+     "slug": "carpet-stretcher",
+     "name": "Carpet stretcher",
+     "desc": "A knee kicker or power stretcher for fitting carpet tight to the grippers.",
+     "also": [
+      "knee kicker"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "cleaning",
+   "name": "Cleaning",
+   "blurb": "Carpet cleaners, pressure washers, vacuums",
+   "checks": [
+    "Ask what cleaning solution costs and whether it is included.",
+    "Check hose and lance length for the area you're cleaning.",
+    "Ask about weekend rates; many shops charge one day for Saturday to Monday."
+   ],
+   "tools": [
+    {
+     "slug": "carpet-cleaner",
+     "name": "Carpet cleaner",
+     "desc": "A machine that washes carpet and sucks the dirty water back out.",
+     "also": [
+      "rug doctor",
+      "carpet washer",
+      "carpet shampooer"
+     ]
+    },
+    {
+     "slug": "pressure-washer",
+     "name": "Pressure washer",
+     "desc": "An electric or petrol washer for patios, drives and machinery.",
+     "also": [
+      "jet wash",
+      "power washer"
+     ]
+    },
+    {
+     "slug": "industrial-vacuum",
+     "name": "Industrial vacuum",
+     "desc": "A wet and dry vacuum, or a dust-class vacuum for building work.",
+     "also": [
+      "wet and dry vac",
+      "m class vacuum"
+     ]
+    },
+    {
+     "slug": "steam-cleaner",
+     "name": "Steam cleaner",
+     "desc": "A steam machine for degreasing and sanitising hard surfaces.",
+     "also": [
+      "steam wallpaper cleaner"
+     ]
+    },
+    {
+     "slug": "drain-jetter",
+     "name": "Drain jetter",
+     "desc": "A high-pressure water jet for clearing blocked drains.",
+     "also": [
+      "drain jetting machine"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "heating-cooling-and-drying",
+   "name": "Heating, cooling and drying",
+   "blurb": "Heaters, dehumidifiers, air movers",
+   "checks": [
+    "Give the size of the room so the hire company can size the unit.",
+    "Gas and diesel heaters need ventilation; ask what's safe for your space.",
+    "Check the power supply you have available."
+   ],
+   "tools": [
+    {
+     "slug": "dehumidifier",
+     "name": "Dehumidifier",
+     "desc": "A building dryer that pulls moisture out of a room after plastering or a leak.",
+     "also": [
+      "building dryer"
+     ]
+    },
+    {
+     "slug": "space-heater",
+     "name": "Space heater",
+     "desc": "A gas, diesel or electric heater for workshops, sites and events.",
+     "also": [
+      "blow heater",
+      "gas heater",
+      "diesel heater"
+     ]
+    },
+    {
+     "slug": "fan-heater",
+     "name": "Fan heater",
+     "desc": "An electric heater for a single room.",
+     "also": [
+      "electric heater"
+     ]
+    },
+    {
+     "slug": "air-mover",
+     "name": "Air mover",
+     "desc": "A fan that pushes air across floors and walls to speed up drying.",
+     "also": [
+      "carpet dryer",
+      "turbo dryer"
+     ]
+    },
+    {
+     "slug": "air-conditioner",
+     "name": "Portable air conditioner",
+     "desc": "A mobile cooling unit for offices, server rooms and bedrooms.",
+     "also": [
+      "air con unit",
+      "portable air con"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "generators-and-power",
+   "name": "Generators and power",
+   "blurb": "Generators, transformers, leads",
+   "checks": [
+    "List what you need to run so the hire company can size the generator.",
+    "Ask about fuel, and how refuelling is charged on longer hires.",
+    "Generators must run outdoors, away from doors and windows."
+   ],
+   "tools": [
+    {
+     "slug": "portable-generator",
+     "name": "Portable generator",
+     "desc": "A petrol generator for tools, lighting or a small event.",
+     "also": [
+      "petrol generator",
+      "3kva generator"
+     ]
+    },
+    {
+     "slug": "diesel-generator",
+     "name": "Diesel generator",
+     "desc": "A silenced, towable generator for sites and events.",
+     "also": [
+      "20kva generator",
+      "silent generator"
+     ]
+    },
+    {
+     "slug": "transformer",
+     "name": "Transformer",
+     "desc": "A 110V transformer for running site tools from a household socket.",
+     "also": [
+      "110v transformer",
+      "site transformer"
+     ]
+    },
+    {
+     "slug": "extension-lead",
+     "name": "Extension lead",
+     "desc": "110V or 240V leads and splitter boxes.",
+     "also": [
+      "110v lead",
+      "splitter box"
+     ]
+    },
+    {
+     "slug": "power-bank",
+     "name": "Battery power unit",
+     "desc": "A battery unit that powers tools quietly and without fumes.",
+     "also": [
+      "battery generator",
+      "power station"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "lighting",
+   "name": "Lighting",
+   "blurb": "Site lights and lighting towers",
+   "checks": [
+    "Check the voltage: site lighting is usually 110V.",
+    "Ask the area a lighting tower covers and how long it runs on a tank.",
+    "Ask about delivery for towable units."
+   ],
+   "tools": [
+    {
+     "slug": "led-site-light",
+     "name": "LED site light",
+     "desc": "A portable work light on a stand or tripod.",
+     "also": [
+      "work light",
+      "plasterers light",
+      "tripod light"
+     ]
+    },
+    {
+     "slug": "lighting-tower",
+     "name": "Lighting tower",
+     "desc": "A towable mast with floodlights for sites, events and car parks.",
+     "also": [
+      "tower light",
+      "vt1"
+     ]
+    },
+    {
+     "slug": "festoon-lighting",
+     "name": "Festoon lighting",
+     "desc": "Strings of site lights for corridors, scaffolds and marquees.",
+     "also": [
+      "festoon lights"
+     ]
+    },
+    {
+     "slug": "balloon-light",
+     "name": "Balloon light",
+     "desc": "A diffused light that gives glare-free working light.",
+     "also": [
+      "anti-glare light"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "pumps",
+   "name": "Pumps",
+   "blurb": "Submersible and puddle pumps",
+   "checks": [
+    "Say how far and how high the water has to go.",
+    "Tell the hire company if the water is dirty or carries solids.",
+    "Check hose lengths and whether hoses are included."
+   ],
+   "tools": [
+    {
+     "slug": "submersible-pump",
+     "name": "Submersible pump",
+     "desc": "An electric pump that sits in the water, for cellars, trenches and ponds.",
+     "also": [
+      "sub pump",
+      "water pump"
+     ]
+    },
+    {
+     "slug": "puddle-pump",
+     "name": "Puddle pump",
+     "desc": "A pump that clears shallow water down to a few millimetres.",
+     "also": [
+      "puddle sucker"
+     ]
+    },
+    {
+     "slug": "centrifugal-pump",
+     "name": "Petrol water pump",
+     "desc": "A self-priming petrol pump for moving larger volumes where there's no power.",
+     "also": [
+      "2 inch pump",
+      "trash pump"
+     ]
+    },
+    {
+     "slug": "diaphragm-pump",
+     "name": "Diaphragm pump",
+     "desc": "A pump that copes with muddy or silty water.",
+     "also": [
+      "sludge pump"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "lifting-and-handling",
+   "name": "Lifting and handling",
+   "blurb": "Hoists, pallet trucks, board lifters",
+   "checks": [
+    "Give the weight and size of the heaviest thing you need to move.",
+    "Lifting equipment should come with a current inspection record; ask to see it.",
+    "Ask what slings or attachments are included."
+   ],
+   "tools": [
+    {
+     "slug": "pallet-truck",
+     "name": "Pallet truck",
+     "desc": "A hand pump truck for moving pallets on level ground.",
+     "also": [
+      "pump truck"
+     ]
+    },
+    {
+     "slug": "plasterboard-lifter",
+     "name": "Plasterboard lifter",
+     "desc": "A winch stand that holds a board against the ceiling while you fix it.",
+     "also": [
+      "board lifter",
+      "panel lifter"
+     ]
+    },
+    {
+     "slug": "chain-hoist",
+     "name": "Chain hoist",
+     "desc": "A manual block and tackle for lifting loads from a beam or gantry.",
+     "also": [
+      "block and tackle",
+      "chain block"
+     ]
+    },
+    {
+     "slug": "engine-crane",
+     "name": "Engine crane",
+     "desc": "A folding workshop crane for lifting engines and heavy parts.",
+     "also": [
+      "engine hoist"
+     ]
+    },
+    {
+     "slug": "material-lift",
+     "name": "Material lift",
+     "desc": "A hand-wound lift for raising beams, ducting and air-conditioning units into place.",
+     "also": [
+      "genie lift",
+      "genie hoist"
+     ]
+    },
+    {
+     "slug": "stair-climber",
+     "name": "Stair-climbing trolley",
+     "desc": "A powered sack truck for moving heavy items up and down stairs.",
+     "also": [
+      "stair climber"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "plumbing-and-drains",
+   "name": "Plumbing and drains",
+   "blurb": "Drain rods, pipe freezers, pipe benders",
+   "checks": [
+    "Give the pipe size and material.",
+    "Ask whether consumables such as freezing gas are charged by use.",
+    "Clean drain equipment before return to avoid a cleaning charge."
+   ],
+   "tools": [
+    {
+     "slug": "drain-rods",
+     "name": "Drain rods",
+     "desc": "A set of rods and fittings for clearing a blocked drain.",
+     "also": [
+      "drain cleaning rods"
+     ]
+    },
+    {
+     "slug": "pipe-freezer",
+     "name": "Pipe freezer",
+     "desc": "A kit that freezes a section of pipe so you can work without draining the system.",
+     "also": [
+      "pipe freezing kit"
+     ]
+    },
+    {
+     "slug": "pipe-bender",
+     "name": "Pipe bender",
+     "desc": "A bender for copper or steel pipe.",
+     "also": [
+      "conduit bender"
+     ]
+    },
+    {
+     "slug": "drain-camera",
+     "name": "Drain camera",
+     "desc": "A camera on a cable for inspecting drains and finding blockages.",
+     "also": [
+      "cctv drain camera",
+      "inspection camera"
+     ]
+    },
+    {
+     "slug": "pipe-threader",
+     "name": "Pipe threader",
+     "desc": "A machine that cuts threads on steel pipe.",
+     "also": [
+      "threading machine"
+     ]
+    },
+    {
+     "slug": "power-flush",
+     "name": "Power flush machine",
+     "desc": "A pump that cleans sludge out of a central heating system.",
+     "also": [
+      "power flushing machine"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "decorating",
+   "name": "Decorating",
+   "blurb": "Wallpaper strippers, paint sprayers",
+   "checks": [
+    "Tell the hire company what you're spraying so they fit the right tip.",
+    "Older textured coatings can contain asbestos; get it tested before you disturb it.",
+    "Clean sprayers thoroughly before return."
+   ],
+   "tools": [
+    {
+     "slug": "wallpaper-stripper",
+     "name": "Wallpaper stripper",
+     "desc": "A steamer that loosens wallpaper so it scrapes off.",
+     "also": [
+      "wallpaper steamer"
+     ]
+    },
+    {
+     "slug": "paint-sprayer",
+     "name": "Paint sprayer",
+     "desc": "An airless sprayer for walls, ceilings, fences and render.",
+     "also": [
+      "airless sprayer",
+      "spray machine"
+     ]
+    },
+    {
+     "slug": "artex-remover",
+     "name": "Textured coating steamer",
+     "desc": "A steamer for softening textured ceiling coatings before scraping.",
+     "also": [
+      "artex steamer"
+     ]
+    },
+    {
+     "slug": "dust-sheets-and-trestles",
+     "name": "Trestles and staging",
+     "desc": "Trestles and boards that make a working platform for decorating.",
+     "also": [
+      "decorators trestles",
+      "youngman board"
+     ]
+    },
+    {
+     "slug": "heat-gun",
+     "name": "Heat gun",
+     "desc": "A hot-air gun for stripping paint.",
+     "also": [
+      "hot air gun",
+      "paint stripper"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "welding",
+   "name": "Welding",
+   "blurb": "Welders and welding generators",
+   "checks": [
+    "Check the power supply the welder needs.",
+    "Ask whether gas, wire or rods are included.",
+    "Ask what protective equipment is supplied."
+   ],
+   "tools": [
+    {
+     "slug": "mig-welder",
+     "name": "MIG welder",
+     "desc": "A wire-feed welder for steel fabrication and repairs.",
+     "also": [
+      "mig"
+     ]
+    },
+    {
+     "slug": "arc-welder",
+     "name": "Arc welder",
+     "desc": "A stick welder for site repairs and heavier steel.",
+     "also": [
+      "stick welder",
+      "mma welder",
+      "inverter welder"
+     ]
+    },
+    {
+     "slug": "welder-generator",
+     "name": "Welder generator",
+     "desc": "An engine-driven welder for sites with no mains power.",
+     "also": [
+      "diesel welder"
+     ]
+    },
+    {
+     "slug": "plasma-cutter",
+     "name": "Plasma cutter",
+     "desc": "A cutter that slices sheet and plate steel with a plasma arc.",
+     "also": [
+      "plasma"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "fencing-and-site-safety",
+   "name": "Fencing and site safety",
+   "blurb": "Temporary fencing, barriers, road plates",
+   "checks": [
+    "Say how many metres you need and for how long.",
+    "Works on a public road need the right permits and signing; check with your council.",
+    "Ask whether delivery includes setting up."
+   ],
+   "tools": [
+    {
+     "slug": "temporary-fencing",
+     "name": "Temporary fencing",
+     "desc": "Mesh fence panels with feet and clips for securing a site.",
+     "also": [
+      "heras fencing",
+      "site fencing"
+     ]
+    },
+    {
+     "slug": "pedestrian-barrier",
+     "name": "Pedestrian barrier",
+     "desc": "Interlocking barriers for guiding people around works or at events.",
+     "also": [
+      "crowd barrier",
+      "chapter 8 barrier"
+     ]
+    },
+    {
+     "slug": "road-plate",
+     "name": "Road plate",
+     "desc": "A steel plate that covers a trench so vehicles can cross.",
+     "also": [
+      "trench plate"
+     ]
+    },
+    {
+     "slug": "traffic-cones-and-signs",
+     "name": "Cones and signs",
+     "desc": "Cones, road signs and frames for works on or beside a road.",
+     "also": [
+      "road signs",
+      "traffic cones"
+     ]
+    },
+    {
+     "slug": "cable-detector",
+     "name": "Cable detector",
+     "desc": "A locator for finding buried cables and pipes before you dig.",
+     "also": [
+      "cat scanner",
+      "cat and genny",
+      "cable avoidance tool"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "trailers",
+   "name": "Trailers",
+   "blurb": "Plant, box and tipping trailers",
+   "checks": [
+    "Check your driving licence and your vehicle's towing limit cover the loaded weight.",
+    "Ask whether a number plate, straps and a lock are included.",
+    "Check your towbar electrics match the trailer's plug."
+   ],
+   "tools": [
+    {
+     "slug": "plant-trailer",
+     "name": "Plant trailer",
+     "desc": "A low trailer with a ramp for carrying a mini digger or roller.",
+     "also": [
+      "digger trailer"
+     ]
+    },
+    {
+     "slug": "tipping-trailer",
+     "name": "Tipping trailer",
+     "desc": "A trailer that tips to unload soil, rubble or aggregate.",
+     "also": [
+      "tipper trailer"
+     ]
+    },
+    {
+     "slug": "box-trailer",
+     "name": "Box trailer",
+     "desc": "An enclosed trailer for furniture, stock or equipment.",
+     "also": [
+      "enclosed trailer"
+     ]
+    },
+    {
+     "slug": "flatbed-trailer",
+     "name": "Flatbed trailer",
+     "desc": "An open trailer for sheet materials and bulky loads.",
+     "also": [
+      "general purpose trailer"
+     ]
+    },
+    {
+     "slug": "car-transporter",
+     "name": "Car transporter trailer",
+     "desc": "A trailer with ramps and a winch for moving a vehicle.",
+     "also": [
+      "car trailer"
+     ]
+    }
+   ]
+  }
+ ]
+}

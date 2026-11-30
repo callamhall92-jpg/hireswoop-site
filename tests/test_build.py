@@ -1,0 +1,133 @@
+import json
+import re
+from pathlib import Path
+
+import build
+
+ROOT = Path(__file__).parent.parent
+SAMPLE = json.loads((ROOT / "tests" / "sample_data.json").read_text())
+CFG = json.loads((ROOT / "config.json").read_text())
+
+
+def make(tmp_path, data=None, **cfg):
+    site = build.Site({**CFG, **cfg}, SAMPLE if data is None else data, tmp_path / "dist")
+    site.build()
+    return site, tmp_path / "dist"
+
+
+def read(out, path):
+    return (out / path.strip("/") / "index.html").read_text() if not path.endswith(".html") else (out / path.strip("/")).read_text()
+
+
+def test_money_and_dates():
+    assert build.money(108) == "£108" and build.money(42.5) == "£42.50" and build.money(None) == "" and build.money("x") == ""
+    assert build.nice_date("2027-01-05") == "5 January 2027" and build.nice_date("soon") == ""
+
+
+def test_builds_with_no_directory_data(tmp_path):
+    site, out = make(tmp_path, data={})
+    home = read(out, "/")
+    assert "Compare tool hire prices near you" in home and "Tool hire by area" not in home
+    assert not (out / "tool-hire").exists() and not (out / "hire-companies").exists()
+    for c in build.CATALOGUE:
+        assert (out / "hire" / c["slug"] / "index.html").exists()
+        for t in c["tools"]:
+            assert (out / "hire" / c["slug"] / t["slug"] / "index.html").exists()
+
+
+def test_every_internal_link_resolves(tmp_path):
+    _, out = make(tmp_path, launched=True)
+    for page in out.rglob("*.html"):
+        for href in re.findall(r'href="(/[^"#?]*)', page.read_text()):
+            target = out / href.lstrip("/")
+            assert target.is_file() or (target / "index.html").is_file(), f"{page.relative_to(out)} links to missing {href}"
+
+
+def test_comparison_orders_by_day_price_and_lists_unpriced(tmp_path):
+    _, out = make(tmp_path)
+    page = read(out, "/hire/diggers-and-excavators/mini-digger/tonbridge/")
+    assert page.index("Sample Hire One") < page.index("Sample Hire Two") < page.index("Prices on request")
+    assert "Lowest day price" in page and "£108" in page and "Checked 5 January 2027" in page
+    assert "from £108 a day" in page
+    # A price in another area does not leak into this one.
+    assert "Sample Hire Four" not in page
+
+
+def test_untrusted_text_is_escaped_and_bad_links_dropped(tmp_path):
+    _, out = make(tmp_path)
+    page = read(out, "/hire-companies/sample-hire-three/")
+    assert "<b>Hire</b>" not in page and "Sample &lt;b&gt;Hire&lt;/b&gt; &amp; Three" in page
+    assert "javascript:" not in page
+    assert not (out / "hire-companies" / "Bad Slug").exists() and not (out / "hire-companies" / "no-area").exists()
+    assert "not-a-tool" not in read(out, "/hire-companies/sample-hire-four/")
+
+
+def test_unclaimed_listing_invites_a_claim(tmp_path):
+    _, out = make(tmp_path)
+    assert "Claim this listing" in read(out, "/hire-companies/sample-hire-two/")
+    assert "Claimed by the company" in read(out, "/hire-companies/sample-hire-one/")
+
+
+def test_areas_without_companies_get_no_page(tmp_path):
+    _, out = make(tmp_path)
+    assert (out / "tool-hire" / "tonbridge" / "index.html").exists() and not (out / "tool-hire" / "empty-town").exists()
+
+
+def test_forms_only_appear_once_their_endpoint_is_set(tmp_path):
+    _, out = make(tmp_path)
+    assert "<form class=\"form\"" not in read(out, "/claim/") and "mailto:hello@hireswoop.co.uk" in read(out, "/claim/")
+    _, out = make(tmp_path, claim_url="https://example.test/claim", quote_url="https://example.test/quote")
+    claim, quote = read(out, "/claim/"), read(out, "/request-a-quote/")
+    assert 'data-endpoint="https://example.test/claim"' in claim and 'name="heard_from"' in claim and 'name="website"' in claim
+    assert 'data-endpoint="https://example.test/quote"' in quote
+
+
+def test_hidden_from_search_engines_until_launched(tmp_path):
+    _, out = make(tmp_path, launched=False)
+    assert build.NOINDEX in read(out, "/") and "Disallow: /" in (out / "robots.txt").read_text()
+    _, out = make(tmp_path, launched=True)
+    assert build.NOINDEX not in read(out, "/")
+    robots = (out / "robots.txt").read_text()
+    assert "Disallow" not in robots and all(bot in robots for bot in build.AI_CRAWLERS) and "sitemap.xml" in robots
+
+
+def test_private_pages_are_never_indexed_measured_or_in_the_sitemap(tmp_path):
+    site, out = make(tmp_path, launched=True, analytics_token="abc123")
+    sitemap = (out / "sitemap.xml").read_text()
+    for path in ("/claim/", "/request-a-quote/", "/search/", "/404.html", "/confirmed/"):
+        page = read(out, path)
+        assert build.NOINDEX in page and "cloudflareinsights" not in page and f"{path}</loc>" not in sitemap
+    assert "cloudflareinsights" in read(out, "/") and "hs_team" in read(out, "/")
+    assert "/hire/diggers-and-excavators/mini-digger/tonbridge/</loc>" in sitemap
+
+
+def test_search_index_and_llms(tmp_path):
+    _, out = make(tmp_path)
+    ix = json.loads((out / "search.json").read_text())
+    assert len(ix["tools"]) == len(build.TOOLS) and "mini-digger|tonbridge" in ix["pairs"] and "not-a-tool|maidstone" not in ix["pairs"]
+    assert {a["s"] for a in ix["areas"]} == {"tonbridge", "maidstone"}
+    llms = (out / "llms.txt").read_text()
+    assert "Hire companies listed on 10 January 2027: 4 across 2 areas; 3 publish prices" in llms and "/hire/cleaning/" in llms
+
+
+def test_tracking_hooks_only_when_configured(tmp_path):
+    _, out = make(tmp_path)
+    assert "window.HS" not in read(out, "/")
+    _, out = make(tmp_path, hit_url="https://example.test/hit", search_log_url="https://example.test/log")
+    assert '"hit_url": "https://example.test/hit"' in read(out, "/")
+
+
+def test_booking_wording_follows_the_switch(tmp_path):
+    _, out = make(tmp_path)
+    assert "planned for spring 2027" in read(out, "/how-it-works/")
+    _, out = make(tmp_path, booking_open=True)
+    assert "planned for spring 2027" not in read(out, "/how-it-works/")
+
+
+def test_catalogue_is_well_formed():
+    slugs = [t["slug"] for c in build.CATALOGUE for t in c["tools"]]
+    assert len(slugs) == len(set(slugs))
+    for c in build.CATALOGUE:
+        assert re.fullmatch(r"[a-z0-9-]+", c["slug"]) and len(c["checks"]) >= 3 and len(c["tools"]) >= 4
+        for t in c["tools"]:
+            assert re.fullmatch(r"[a-z0-9-]+", t["slug"]) and 20 <= len(t["desc"]) <= 160 and "—" not in t["desc"]

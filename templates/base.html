@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title</title>
+<meta name="description" content="$description">
+<link rel="canonical" href="$canonical">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hireswoop">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="$title">
+<meta property="og:description" content="$description">
+<meta property="og:url" content="$canonical">
+<meta name="author" content="Hireswoop">
+$head_extra
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/" aria-label="Hireswoop home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#FF5A1F"/><path d="M8.5 10c1.6 7.2 6 11 14.5 11.5m0 0-4.6-4.2m4.6 4.2-5.4 2.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>hireswoop</a>
+    <nav class="nav" aria-label="Main">
+      <a href="/hire/">Browse tools</a>
+      $nav_extra
+      <a href="/how-it-works/">How it works</a>
+      <a class="btn btn-light" href="/for-hire-companies/">For hire companies</a>
+    </nav>
+  </div>
+</header>
+$body
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-row">
+      <a class="brand" href="/">hireswoop</a>
+      <nav aria-label="Footer">
+        <a href="/hire/">Browse tools</a>
+        $foot_extra
+        <a href="/how-it-works/">How it works</a>
+        <a href="/request-a-quote/">Request a quote</a>
+        <a href="/for-hire-companies/">For hire companies</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+        <a href="mailto:$email">Contact</a>
+      </nav>
+    </div>
+    <p>Hireswoop is a comparison service. Your hire agreement is with the hire company you choose, on their terms.</p>
+  </div>
+</footer>
+$analytics
+<script src="/first.js" defer></script>
+</body>
+</html>
