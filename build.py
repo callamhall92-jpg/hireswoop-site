@@ -1,0 +1,490 @@
+"""Builds hireswoop.co.uk into dist/ from the catalogue, the guides and the live directory data.
+
+Run `python build.py` to build from the live data endpoint in config.json, or
+`python build.py tests/sample_data.json` to build from a file.
+"""
+import datetime
+import hashlib
+import html
+import json
+import re
+import shutil
+import sys
+import urllib.request
+from pathlib import Path
+from string import Template
+
+ROOT = Path(__file__).parent
+CATALOGUE = json.loads((ROOT / "catalogue.json").read_text())["categories"]
+GUIDES = json.loads((ROOT / "guides.json").read_text())["guides"]
+TOOLS = {t["slug"]: (c, t) for c in CATALOGUE for t in c["tools"]}
+CATS = {c["slug"]: c for c in CATALOGUE}
+MIN_SUPPLIERS_WHEN_LIVE = 20
+NOINDEX = '<meta name="robots" content="noindex">'
+AI_CRAWLERS = ("OAI-SearchBot", "ChatGPT-User", "GPTBot", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended")
+
+OPTIONS = [
+    ("Listed", "Your branch, opening hours, contact details and what you hire out. Customers nearby can request a quote from you.", "Free", "good"),
+    ("Priced", "Your day, weekend and week rates shown in every comparison for your area, above companies without prices.", "Free", "good"),
+    ("Bookable", "Customers reserve online and pay a 10% deposit, so they're far less likely to be a no-show. We keep the deposit as our fee and you collect the other 90%.", "Spring 2027", "accent"),
+    ("Paid Online", "The customer pays for the whole hire online before they arrive, so there's nothing to take at the counter.", "Later in 2027", ""),
+    ("Spotlight", "A featured position at the top of results in the areas you choose, always labelled Sponsored.", "Later in 2027", ""),
+]
+
+
+def faq(cfg: dict) -> list[tuple[str, str]]:
+    booking = ("Yes, with hire companies marked Bookable. You pay a 10% deposit online and the rest to the hire company."
+               if cfg.get("booking_open") else
+               "Not yet. For now you contact the hire company directly or request a quote through us. Online booking is planned for spring 2027.")
+    return [
+        ("Is Hireswoop a hire company?", "No. Hireswoop is a comparison service. We show which hire companies near you have the tool you need and what they charge. You hire from the company, on its terms."),
+        ("Does it cost anything to use?", "No. Searching, comparing and requesting quotes are free."),
+        ("Where do the prices come from?", "From the hire company itself or from its published price list. Each price shows the date we last checked it."),
+        ("Do prices include VAT and delivery?", "Prices include VAT unless the page says otherwise. Delivery is charged separately by most hire companies and is shown where they have told us the cost."),
+        ("Can I book online?", booking),
+        ("I run a hire company. How do I get listed?", "You may be listed already. Claim your listing to correct the details and add your prices. Listing and showing prices are free."),
+    ]
+
+
+def e(text) -> str:
+    return html.escape(str(text if text is not None else ""), quote=True)
+
+
+def safe_url(url) -> str:
+    """Only plain web links from the data are ever turned into links."""
+    url = str(url or "").strip()
+    return url if re.match(r"^https?://[^\s\"'<>]+$", url) else ""
+
+
+def money(value) -> str:
+    try:
+        n = float(value)
+    except (TypeError, ValueError):
+        return ""
+    return f"£{n:,.0f}" if n == int(n) else f"£{n:,.2f}"
+
+
+def nice_date(iso: str | None) -> str:
+    try:
+        d = datetime.date.fromisoformat(str(iso)[:10])
+    except ValueError:
+        return ""
+    return f"{d.day} {d.strftime('%B %Y')}"
+
+
+def json_ld(data) -> str:
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+
+
+def crumbs(cfg: dict, trail: list[tuple[str, str]]) -> tuple[str, str]:
+    """Breadcrumb links for the page and the matching structured data."""
+    links = " <span aria-hidden=\"true\">/</span> ".join(
+        f'<a href="{e(p)}">{e(n)}</a>' if i < len(trail) - 1 else f"<span>{e(n)}</span>" for i, (n, p) in enumerate(trail))
+    ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": n, "item": cfg["site_url"] + p} for i, (n, p) in enumerate(trail)]}
+    return f'<nav class="crumbs" aria-label="Breadcrumb">{links}</nav>', json_ld(ld)
+
+
+def search_form(tool: str = "", compact: bool = False) -> str:
+    return (f'<form class="search{" search-left" if compact else ""}" action="/search/" method="get" role="search">'
+            '<div class="field"><label for="tool">Tool</label>'
+            f'<input id="tool" name="tool" type="search" placeholder="Mini digger, floor sander…" autocomplete="off" value="{e(tool)}" required></div>'
+            '<div class="field"><label for="near">Where</label>'
+            '<input id="near" name="near" type="text" placeholder="Postcode or town" autocomplete="postal-code" required></div>'
+            '<button class="btn" type="submit">Compare prices</button></form>')
+
+
+def options_list() -> str:
+    rows = "".join(f'<li><strong>{e(n)}</strong><p>{e(d)}</p><span class="pill{" pill-" + k if k else ""}">{e(tag)}</span></li>' for n, d, tag, k in OPTIONS)
+    return f'<ul class="opts">{rows}</ul>'
+
+
+def faq_block(cfg: dict) -> str:
+    return '<div class="faq">' + "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in faq(cfg)) + "</div>"
+
+
+def cat_tiles() -> str:
+    return "\n".join(f'        <li><a href="/hire/{c["slug"]}/"><strong>{e(c["name"])}</strong><span>{e(c["blurb"])}</span></a></li>' for c in CATALOGUE)
+
+
+def cta_box(tool: str = "") -> str:
+    q = f"?tool={e(tool)}" if tool else ""
+    return ('<div class="cta-box"><div><strong>Can\'t see a price near you?</strong><p>Send one request and we\'ll pass it to hire companies in your area.</p></div>'
+            f'<a class="btn" href="/request-a-quote/{q}">Request a quote</a></div>')
+
+
+def form_or_fallback(cfg: dict, key: str, form: str, what: str) -> str:
+    """A form only appears once its endpoint is set; until then the page gives the email address instead."""
+    if cfg.get(key):
+        return form.replace("$endpoint", e(cfg[key]))
+    mail = e(cfg["contact_email"])
+    return f'<div class="note"><p>To {what}, email <a href="mailto:{mail}">{mail}</a> and we\'ll reply within one working day.</p></div>'
+
+
+HEARD = ('<label for="heard_from">How did you hear about us? <span class="opt">Optional</span></label>'
+         '<select id="heard_from" name="heard_from"><option value="">Choose one</option><option>Search engine</option><option>AI assistant</option>'
+         '<option>Email from Hireswoop</option><option>Social media</option><option>Word of mouth</option><option>Other</option></select>')
+TRAP = '<div class="trap" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>'
+
+QUOTE_FORM = ('<form class="form" data-endpoint="$endpoint" data-done="Thanks. Check your inbox to confirm your email address, then we\'ll pass your request on." novalidate>'
+              '<label for="q-tool">What do you need to hire?</label><input id="q-tool" name="tool" required>'
+              '<label for="q-postcode">Postcode</label><input id="q-postcode" name="postcode" autocomplete="postal-code" required>'
+              '<div class="two"><div><label for="q-start">Start date</label><input id="q-start" name="start" type="date" required></div>'
+              '<div><label for="q-length">For how long?</label><select id="q-length" name="length" required><option value="">Choose one</option>'
+              '<option>1 day</option><option>A weekend</option><option>2 to 4 days</option><option>1 week</option><option>2 weeks</option><option>3 to 4 weeks</option></select></div></div>'
+              '<label for="q-delivery">Delivery or collection?</label><select id="q-delivery" name="delivery"><option>I\'ll collect</option><option>I need delivery</option><option>Either</option></select>'
+              '<label for="q-name">Your name</label><input id="q-name" name="name" autocomplete="name" required>'
+              '<label for="q-email">Email</label><input id="q-email" name="email" type="email" autocomplete="email" required>'
+              '<label for="q-phone">Phone <span class="opt">Optional</span></label><input id="q-phone" name="phone" type="tel" autocomplete="tel">'
+              '<label for="q-notes">Anything the hire company should know? <span class="opt">Optional</span></label><textarea id="q-notes" name="notes" rows="3"></textarea>'
+              + HEARD + TRAP +
+              '<p class="fine">We\'ll pass these details to hire companies near you so they can quote. See our <a href="/privacy/">privacy notice</a>.</p>'
+              '<button class="btn" type="submit">Send request</button><p class="msg" role="status"></p></form>')
+
+CLAIM_FORM = ('<form class="form" data-endpoint="$endpoint" data-done="Thanks. Check your inbox to confirm your email address and we\'ll be in touch within one working day." novalidate>'
+              '<label for="c-company">Hire company name</label><input id="c-company" name="company" autocomplete="organization" required>'
+              '<label for="c-postcode">Branch postcode</label><input id="c-postcode" name="postcode" autocomplete="postal-code" required>'
+              '<label for="c-name">Your name</label><input id="c-name" name="name" autocomplete="name" required>'
+              '<label for="c-role">Your role <span class="opt">Optional</span></label><input id="c-role" name="role" autocomplete="organization-title">'
+              '<label for="c-email">Work email</label><input id="c-email" name="email" type="email" autocomplete="email" required>'
+              '<label for="c-phone">Phone <span class="opt">Optional</span></label><input id="c-phone" name="phone" type="tel" autocomplete="tel">'
+              '<label for="c-option">Which option interests you?</label><select id="c-option" name="option"><option>Listed (free)</option><option>Priced (free)</option>'
+              '<option>Bookable, when it opens</option><option>Not sure yet</option></select>'
+              '<label for="c-notes">Anything else? <span class="opt">Optional</span></label><textarea id="c-notes" name="notes" rows="3"></textarea>'
+              + HEARD + TRAP +
+              '<p class="fine">We use these details to verify the claim and manage the listing. See our <a href="/privacy/">privacy notice</a>.</p>'
+              '<button class="btn" type="submit">Claim listing</button><p class="msg" role="status"></p></form>')
+
+
+def analytics(cfg: dict, head_extra: str, private: bool) -> str:
+    """Cookie-free visit counting on public pages only. A device switched off with ?team=on is not counted."""
+    token = cfg.get("analytics_token")
+    if not token or private:
+        return ""
+    beacon = json.dumps(json.dumps({"token": token}))
+    return ('<script>(function(){var off=false;try{var t=new URLSearchParams(location.search).get("team");'
+            'if(t==="on")localStorage.setItem("hs_team","1");if(t==="off")localStorage.removeItem("hs_team");'
+            'off=localStorage.getItem("hs_team")==="1";}catch(e){}if(off)return;var s=document.createElement("script");s.defer=true;'
+            's.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",' + beacon + ');'
+            'document.head.appendChild(s);})();</script>')
+
+
+_ASSET = re.compile(r'(href|src)="/([a-z]+\.(?:css|js))"')
+_VERSIONS: dict[str, str] = {}
+
+
+def _versioned(match) -> str:
+    """Fingerprint our own stylesheet and scripts so a changed file is fetched straight away."""
+    name = match.group(2)
+    if name not in _VERSIONS:
+        f = ROOT / "static" / name
+        _VERSIONS[name] = hashlib.sha256(f.read_bytes()).hexdigest()[:10] if f.exists() else ""
+    v = _VERSIONS[name]
+    return f'{match.group(1)}="/{name}{"?v=" + v if v else ""}"'
+
+
+class Site:
+    def __init__(self, cfg: dict, data: dict, out: Path):
+        self.cfg, self.data, self.out = cfg, data, out
+        self.base = (ROOT / "templates" / "base.html").read_text()
+        self.paths: list[str] = []
+        self.areas = {a["slug"]: a for a in data.get("areas") or [] if re.fullmatch(r"[a-z0-9-]+", str(a.get("slug", "")))}
+        self.suppliers = [s for s in data.get("suppliers") or []
+                          if re.fullmatch(r"[a-z0-9-]+", str(s.get("slug", ""))) and s.get("area") in self.areas and s.get("name")]
+        self.updated = str(data.get("updated") or datetime.date.today().isoformat())[:10]
+        hooks = {k: cfg.get(k) for k in ("hit_url", "search_log_url") if cfg.get(k)}
+        self.hooks = f"<script>window.HS={json.dumps(hooks)}</script>" if hooks else ""
+
+    def write(self, path: str, title: str, description: str, body: str, head_extra: str = "", private: bool = False) -> None:
+        """private pages (forms, search results, errors) are never indexed, measured or put in the sitemap."""
+        hidden = private or not self.cfg.get("launched")
+        head = head_extra + (NOINDEX if hidden else "") + self.hooks
+        guides = '<a href="/guides/">Guides</a>' if GUIDES else ""
+        areas = '<a href="/tool-hire/">Areas</a>' if self.suppliers else ""
+        text = Template(self.base).substitute(
+            title=e(title), description=e(description), canonical=self.cfg["site_url"] + path, head_extra=head, body=body,
+            email=e(self.cfg["contact_email"]), analytics=analytics(self.cfg, head, private), nav_extra=guides, foot_extra=areas + guides)
+        target = self.out / path.lstrip("/")
+        if path.endswith("/"):
+            target = target / "index.html"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(_ASSET.sub(_versioned, text))
+        if not private:
+            self.paths.append(path)
+
+    # ---- directory data ----
+    def prices_for(self, tool: str, area: str | None = None) -> list[tuple[dict, dict]]:
+        rows = [(s, p) for s in self.suppliers if area in (None, s["area"]) for p in s.get("prices") or []
+                if p.get("tool") == tool and money(p.get("day"))]
+        return sorted(rows, key=lambda r: float(r[1]["day"]))
+
+    def unpriced_for(self, cat: str, tool: str, area: str) -> list[dict]:
+        priced = {s["slug"] for s, _ in self.prices_for(tool, area)}
+        return [s for s in self.suppliers if s["area"] == area and cat in (s.get("categories") or []) and s["slug"] not in priced]
+
+    def compare(self, tool: dict, rows: list[tuple[dict, dict]], unpriced: list[dict], heading: str) -> str:
+        out = [f'<div class="demo demo-wide"><div class="demo-head"><strong>{e(heading)}</strong></div>',
+               '<div class="row row-head" aria-hidden="true"><span>Hire company</span><span>Day</span><span>Weekend</span><span>Week</span><span></span></div>']
+        for i, (s, p) in enumerate(rows):
+            best = ' <span class="pill pill-good">Lowest day price</span>' if i == 0 and len(rows) > 1 else ""
+            checked = f"Checked {nice_date(p.get('checked'))}" if nice_date(p.get("checked")) else ""
+            sub = ", ".join(x for x in (e(s.get("town")), checked) if x)
+            cells = "".join(f'<div class="price">{money(p.get(k)) or "&ndash;"}<small>{lab}</small></div>' for k, lab in (("day", "Day"), ("weekend", "Weekend"), ("week", "Week")))
+            out.append(f'<div class="row"><div class="name">{e(s["name"])}{best}<small>{sub}</small></div>{cells}'
+                       f'<div class="act"><a class="btn btn-light" href="/hire-companies/{s["slug"]}/">View details</a></div></div>')
+        for s in unpriced:
+            out.append(f'<div class="row"><div class="name">{e(s["name"])}<small>{e(s.get("town"))}</small></div><div class="none">Prices on request</div>'
+                       f'<div class="act"><a class="btn" href="/request-a-quote/?tool={e(tool["name"])}">Request a quote</a></div></div>')
+        out.append('<p class="demo-foot">Prices include VAT. Delivery and extras are charged by the hire company; confirm the full price before you commit.</p></div>')
+        return "".join(out)
+
+    # ---- pages ----
+    def home(self) -> None:
+        cfg = self.cfg
+        areas = ""
+        if self.areas and self.suppliers:
+            links = "".join(f'<a href="/tool-hire/{a["slug"]}/">{e(a["name"])}</a>' for a in sorted(self.live_areas(), key=lambda a: a["name"])[:40])
+            areas = (f'  <section class="sect"><div class="wrap"><div class="intro"><h2>Tool hire by area</h2></div>'
+                     f'<div class="chips chips-left">{links}</div><p class="more"><a href="/tool-hire/">All areas</a></p></div></section>')
+        guides = ""
+        if GUIDES:
+            cards = "".join(f'<li><a href="/guides/{g["slug"]}/"><strong>{e(g["title"])}</strong><span>{e(g["description"])}</span></a></li>' for g in GUIDES[-3:][::-1])
+            guides = f'  <section class="sect"><div class="wrap"><div class="intro"><h2>Hire guides</h2></div><ul class="cats cats-wide">{cards}</ul></div></section>'
+        body = Template((ROOT / "templates" / "home.html").read_text()).substitute(
+            search=search_form(), cats=cat_tiles(), areas=areas, guides=guides, options=options_list(), faq=faq_block(cfg))
+        site = cfg["site_url"]
+        ld = {"@context": "https://schema.org", "@graph": [
+            {"@type": "Organization", "@id": f"{site}/#org", "name": "Hireswoop", "url": site, "email": cfg["contact_email"], "logo": f"{site}/favicon.svg",
+             "description": "Comparison service for tool and equipment hire in the UK."},
+            {"@type": "WebSite", "@id": f"{site}/#site", "url": site, "name": "Hireswoop", "publisher": {"@id": f"{site}/#org"}, "inLanguage": "en-GB",
+             "potentialAction": {"@type": "SearchAction", "target": f"{site}/search/?tool={{tool}}", "query-input": "required name=tool"}},
+            {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq(cfg)]}]}
+        self.write("/", "Hireswoop: compare tool hire prices near you",
+                   "Compare tool and equipment hire from hire companies near you. See day, weekend and week prices side by side, or request a quote.", body, json_ld(ld))
+
+    def live_areas(self) -> list[dict]:
+        used = {s["area"] for s in self.suppliers}
+        return [a for a in self.areas.values() if a["slug"] in used]
+
+    def catalogue_pages(self) -> None:
+        cfg = self.cfg
+        nav, ld = crumbs(cfg, [("Home", "/"), ("Browse tools", "/hire/")])
+        self.write("/hire/", "Tool hire categories | Hireswoop", "Every type of tool and equipment you can hire, from diggers and dumpers to carpet cleaners and floor sanders.",
+                   f'<main id="main" class="wrap page">{nav}<h1>Browse tools to hire</h1><p class="lede">Pick the job to see the kit, who hires it out near you and what it costs.</p>'
+                   f'{search_form(compact=True)}<ul class="cats">{cat_tiles()}</ul></main>', ld)
+        for c in CATALOGUE:
+            nav, ld = crumbs(cfg, [("Home", "/"), ("Browse tools", "/hire/"), (c["name"], f'/hire/{c["slug"]}/')])
+            tiles = "".join(f'<li><a href="/hire/{c["slug"]}/{t["slug"]}/"><strong>{e(t["name"])}</strong><span>{e(t["desc"])}</span></a></li>' for t in c["tools"])
+            checks = "".join(f"<li>{e(x)}</li>" for x in c["checks"])
+            self.write(f'/hire/{c["slug"]}/', f'{c["name"]} hire: compare prices near you | Hireswoop',
+                       f'Compare {c["name"].lower()} hire from companies near you. {c["blurb"]}.',
+                       f'<main id="main" class="wrap page">{nav}<h1>{e(c["name"])} hire</h1><p class="lede">{e(c["blurb"])}. Choose a tool to compare hire companies near you.</p>'
+                       f'<ul class="cats cats-wide">{tiles}</ul><div class="doc doc-in"><h2>Before you hire</h2><ul>{checks}</ul></div>{cta_box()}</main>', ld)
+            for t in c["tools"]:
+                self.tool_page(c, t)
+
+    def tool_page(self, c: dict, t: dict) -> None:
+        cfg, path = self.cfg, f'/hire/{c["slug"]}/{t["slug"]}/'
+        nav, ld = crumbs(cfg, [("Home", "/"), ("Browse tools", "/hire/"), (c["name"], f'/hire/{c["slug"]}/'), (t["name"], path)])
+        rows = self.prices_for(t["slug"])
+        guide = ""
+        if len(rows) >= 3:
+            days = sorted(float(p["day"]) for _, p in rows)
+            guide = (f'<p class="lede-2">Day hire for a {e(t["name"].lower())} runs from {money(days[0])} to {money(days[-1])} including VAT, '
+                     f'across the {len(rows)} prices we hold. Checked {nice_date(self.updated)}.</p>')
+        priced_areas = sorted({s["area"] for s, _ in rows})
+        area_links = ""
+        if priced_areas:
+            links = "".join(f'<a href="{path}{a}/">{e(self.areas[a]["name"])}</a>' for a in priced_areas)
+            area_links = f'<h2>{e(t["name"])} hire by area</h2><div class="chips chips-left">{links}</div>'
+        also = f'<p class="fine">Also called: {e(", ".join(t["also"]))}.</p>' if t.get("also") else ""
+        others = "".join(f'<li><a href="/hire/{c["slug"]}/{o["slug"]}/"><strong>{e(o["name"])}</strong><span>{e(o["desc"])}</span></a></li>' for o in c["tools"] if o["slug"] != t["slug"])
+        checks = "".join(f"<li>{e(x)}</li>" for x in c["checks"])
+        self.write(path, f'{t["name"]} hire: compare prices near you | Hireswoop',
+                   f'Compare {t["name"].lower()} hire prices from companies near you. {t["desc"]}',
+                   f'<main id="main" class="wrap page">{nav}<h1>{e(t["name"])} hire</h1><p class="lede">{e(t["desc"])}</p>{also}{guide}'
+                   f'{search_form(t["name"], compact=True)}<div class="doc doc-in">{area_links}<h2>Before you hire</h2><ul>{checks}</ul></div>{cta_box(t["name"])}'
+                   f'<h2 class="h-sub">More in {e(c["name"].lower())}</h2><ul class="cats cats-wide">{others}</ul></main>', ld)
+        for a in priced_areas:
+            area = self.areas[a]
+            apath = f"{path}{a}/"
+            nav2, ld2 = crumbs(cfg, [("Home", "/"), (c["name"], f'/hire/{c["slug"]}/'), (t["name"], path), (area["name"], apath)])
+            local = self.prices_for(t["slug"], a)
+            table = self.compare(t, local, self.unpriced_for(c["slug"], t["slug"], a), f'Hire companies in {area["name"]}')
+            low = money(local[0][1]["day"])
+            self.write(apath, f'{t["name"]} hire in {area["name"]} from {low} a day | Hireswoop',
+                       f'Compare {t["name"].lower()} hire in {area["name"]}: {len(local)} {"price" if len(local) == 1 else "prices"} from local hire companies, from {low} a day including VAT.',
+                       f'<main id="main" class="wrap page">{nav2}<h1>{e(t["name"])} hire in {e(area["name"])}</h1><p class="lede">{e(t["desc"])}</p>{table}'
+                       f'<div class="doc doc-in"><h2>Before you hire</h2><ul>{checks}</ul></div>{cta_box(t["name"])}'
+                       f'<p class="more"><a href="/tool-hire/{a}/">All tool hire in {e(area["name"])}</a></p></main>', ld2)
+
+    def area_pages(self) -> None:
+        cfg, live = self.cfg, self.live_areas()
+        if not live:
+            return
+        nav, ld = crumbs(cfg, [("Home", "/"), ("Areas", "/tool-hire/")])
+        links = "".join(f'<li><a href="/tool-hire/{a["slug"]}/"><strong>{e(a["name"])}</strong><span>{e(a.get("county"))}</span></a></li>' for a in sorted(live, key=lambda a: a["name"]))
+        self.write("/tool-hire/", "Tool hire by area | Hireswoop", "Find and compare tool hire companies by town and area across the UK.",
+                   f'<main id="main" class="wrap page">{nav}<h1>Tool hire by area</h1><ul class="cats">{links}</ul></main>', ld)
+        for a in live:
+            path = f'/tool-hire/{a["slug"]}/'
+            nav, ld = crumbs(cfg, [("Home", "/"), ("Areas", "/tool-hire/"), (a["name"], path)])
+            here = [s for s in self.suppliers if s["area"] == a["slug"]]
+            cards = "".join(self.supplier_card(s) for s in sorted(here, key=lambda s: (not s.get("prices"), s["name"])))
+            tools = sorted({p["tool"] for s in here for p in s.get("prices") or [] if p.get("tool") in TOOLS and money(p.get("day"))})
+            chips = "".join(f'<a href="/hire/{TOOLS[t][0]["slug"]}/{t}/{a["slug"]}/">{e(TOOLS[t][1]["name"])}</a>' for t in tools)
+            priced = f'<h2 class="h-sub">Compare prices in {e(a["name"])}</h2><div class="chips chips-left">{chips}</div>' if chips else ""
+            n = len(here)
+            self.write(path, f'Tool hire in {a["name"]}: compare local hire companies | Hireswoop',
+                       f'{n} tool hire {"company" if n == 1 else "companies"} in {a["name"]}. Compare prices where published, or request a quote.',
+                       f'<main id="main" class="wrap page">{nav}<h1>Tool hire in {e(a["name"])}</h1><p class="lede">{n} hire {"company" if n == 1 else "companies"} listed. '
+                       f'Updated {nice_date(self.updated)}.</p>{search_form(compact=True)}{priced}<h2 class="h-sub">Hire companies in {e(a["name"])}</h2><ul class="cards">{cards}</ul>{cta_box()}</main>', ld)
+
+    def supplier_card(self, s: dict) -> str:
+        n = len([p for p in s.get("prices") or [] if money(p.get("day"))])
+        tag = f'<span class="pill pill-good">{n} {"price" if n == 1 else "prices"}</span>' if n else '<span class="pill">Prices on request</span>'
+        cats = ", ".join(CATS[c]["name"] for c in s.get("categories") or [] if c in CATS)
+        return (f'<li><a href="/hire-companies/{s["slug"]}/"><strong>{e(s["name"])}</strong>{tag}<span>{e(s.get("town"))}</span><span>{e(cats)}</span></a></li>')
+
+    def supplier_pages(self) -> None:
+        cfg = self.cfg
+        for s in self.suppliers:
+            a = self.areas[s["area"]]
+            path = f'/hire-companies/{s["slug"]}/'
+            nav, ld = crumbs(cfg, [("Home", "/"), (a["name"], f'/tool-hire/{a["slug"]}/'), (s["name"], path)])
+            web, phone = safe_url(s.get("website")), re.sub(r"[^0-9+ ]", "", str(s.get("phone") or ""))
+            facts = "".join(f"<li>{x}</li>" for x in (
+                e(", ".join(x for x in (s.get("address"), s.get("town"), s.get("postcode")) if x)),
+                f'<a href="tel:{e(phone.replace(" ", ""))}">{e(phone)}</a>' if phone else "",
+                f'<a href="{e(web)}" rel="nofollow noopener">{e(re.sub(r"^https?://(www[.])?", "", web).rstrip("/"))}</a>' if web else "",
+                e(s.get("hours"))) if x)
+            rows = ""
+            for p in sorted(s.get("prices") or [], key=lambda p: str(p.get("tool"))):
+                if p.get("tool") in TOOLS and money(p.get("day")):
+                    c, t = TOOLS[p["tool"]]
+                    rows += (f'<div class="row"><div class="name"><a href="/hire/{c["slug"]}/{t["slug"]}/">{e(t["name"])}</a><small>Checked {nice_date(p.get("checked")) or nice_date(self.updated)}</small></div>'
+                             + "".join(f'<div class="price">{money(p.get(k)) or "&ndash;"}<small>{lab}</small></div>' for k, lab in (("day", "Day"), ("weekend", "Weekend"), ("week", "Week"))) + "<div></div></div>")
+            prices = (f'<div class="demo demo-wide"><div class="demo-head"><strong>Prices</strong></div><div class="row row-head" aria-hidden="true"><span>Tool</span><span>Day</span><span>Weekend</span><span>Week</span><span></span></div>'
+                      f'{rows}<p class="demo-foot">Prices include VAT. Confirm the full price, including delivery, with the hire company.</p></div>' if rows
+                      else '<div class="note"><p>This company hasn\'t published prices yet. Request a quote and we\'ll pass it on.</p></div>')
+            cats = "".join(f'<a href="/hire/{c}/">{e(CATS[c]["name"])}</a>' for c in s.get("categories") or [] if c in CATS)
+            claimed = ('<span class="pill pill-good">Claimed by the company</span>' if s.get("claimed") else
+                       f'<p class="fine">Is this your company? <a href="/claim/?company={e(s["name"])}">Claim this listing</a> to correct it and add your prices, free.</p>')
+            biz = {"@context": "https://schema.org", "@type": "LocalBusiness", "name": s["name"], "url": web or cfg["site_url"] + path,
+                   "address": {"@type": "PostalAddress", "addressLocality": s.get("town") or a["name"], "postalCode": s.get("postcode") or "", "addressCountry": "GB"}}
+            self.write(path, f'{s["name"]}, tool hire in {a["name"]} | Hireswoop',
+                       f'{s["name"]} in {a["name"]}: what they hire out, contact details and prices where published.',
+                       f'<main id="main" class="wrap page">{nav}<h1>{e(s["name"])}</h1>{claimed}<ul class="facts">{facts}</ul>'
+                       f'{prices}<h2 class="h-sub">What they hire out</h2><div class="chips chips-left">{cats}</div>{cta_box()}</main>', ld + json_ld(biz))
+
+    def simple_pages(self) -> None:
+        cfg, mail = self.cfg, e(self.cfg["contact_email"])
+        booking = ("Hire companies marked Bookable take reservations here. You pay a 10% deposit online and the balance to the hire company."
+                   if cfg.get("booking_open") else
+                   "Online booking isn't open yet. It is planned for spring 2027: you'll reserve with a 10% deposit and pay the balance to the hire company.")
+        hiw = Template((ROOT / "templates" / "how-it-works.html").read_text()).substitute(email=mail, booking=booking, cta=cta_box())
+        self.write("/how-it-works/", "How Hireswoop works | Hireswoop", "Where our listings and prices come from, how results are ordered and how quote requests work.", hiw)
+        fhc = Template((ROOT / "templates" / "for-hire-companies.html").read_text()).substitute(email=mail, options=options_list())
+        self.write("/for-hire-companies/", "List your hire company free | Hireswoop",
+                   "Claim your free listing, show your prices in local comparisons and take deposit-backed bookings. For UK tool and plant hire companies.", fhc)
+        when = nice_date(datetime.date.today().isoformat())
+        for name, title, desc in (("privacy", "Privacy notice", "What personal information Hireswoop collects and why."), ("terms", "Terms of use", "The terms for using hireswoop.co.uk.")):
+            body = Template((ROOT / "templates" / f"{name}.html").read_text()).substitute(email=mail, updated=when)
+            self.write(f"/{name}/", f"{title} | Hireswoop", desc, body)
+        self.write("/request-a-quote/", "Request a tool hire quote | Hireswoop", "Send one request and we pass it to hire companies near you.",
+                   '<main id="main" class="wrap doc"><h1>Request a quote</h1><p class="lede">Tell us what you need and where. We pass your request to hire companies near you and they reply to you directly.</p>'
+                   + form_or_fallback(cfg, "quote_url", QUOTE_FORM, "request a quote") + '</main><script src="/forms.js" defer></script>', private=True)
+        self.write("/claim/", "Claim your listing | Hireswoop", "Claim your hire company's free listing on Hireswoop.",
+                   '<main id="main" class="wrap doc"><h1>Claim your listing</h1><p class="lede">Tell us which hire company you\'re from. We verify the claim, then you can correct the details and add your prices. It\'s free.</p>'
+                   + form_or_fallback(cfg, "claim_url", CLAIM_FORM, "claim your listing") + '</main><script src="/forms.js" defer></script>', private=True)
+        self.write("/search/", "Search | Hireswoop", "Search tool hire near you.",
+                   f'<main id="main" class="wrap page"><h1 id="s-title">Search</h1>{search_form(compact=True)}<div id="s-results" class="results" aria-live="polite"></div>'
+                   '<noscript><p>Browse <a href="/hire/">all tool categories</a>.</p></noscript></main><script src="/search.js" defer></script>', private=True)
+        for path, h, p in (("/confirmed/", "Email confirmed", "Thanks. Your email address is confirmed and your request is on its way."),
+                           ("/404.html", "Page not found", "That page does not exist or has moved.")):
+            self.write(path, f"{h} | Hireswoop", p, f'<main id="main" class="wrap doc"><h1>{h}</h1><p class="lede">{p}</p><p><a class="btn" href="/">Back to the homepage</a></p></main>', private=True)
+
+    def guide_pages(self) -> None:
+        if not GUIDES:
+            return
+        cfg = self.cfg
+        cards = "".join(f'<li><a href="/guides/{g["slug"]}/"><strong>{e(g["title"])}</strong><span>{e(g["description"])}</span></a></li>' for g in GUIDES[::-1])
+        self.write("/guides/", "Tool hire guides | Hireswoop", "Plain-English guides to hiring tools and equipment in the UK.",
+                   f'<main id="main" class="wrap page"><h1>Tool hire guides</h1><ul class="cats cats-wide">{cards}</ul></main>')
+        for g in GUIDES:
+            body = Template((ROOT / "templates" / "guides" / f'{g["slug"]}.html').read_text()).substitute(cta=cta_box())
+            ld = {"@context": "https://schema.org", "@type": "Article", "headline": g["title"], "description": g["description"], "datePublished": g["date"],
+                  "dateModified": g.get("updated", g["date"]), "author": {"@type": "Organization", "name": "Hireswoop"}, "publisher": {"@type": "Organization", "name": "Hireswoop"},
+                  "mainEntityOfPage": f'{cfg["site_url"]}/guides/{g["slug"]}/'}
+            self.write(f'/guides/{g["slug"]}/', f'{g["title"]} | Hireswoop', g["description"], body, json_ld(ld))
+
+    def machine_files(self) -> None:
+        cfg, site = self.cfg, self.cfg["site_url"]
+        urls = "".join(f"<url><loc>{site}{p}</loc><lastmod>{self.updated}</lastmod></url>" for p in self.paths)
+        (self.out / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
+        if cfg.get("launched"):
+            robots = ("User-agent: *\nAllow: /\n\n" + "".join(f"User-agent: {b}\nAllow: /\n\n" for b in AI_CRAWLERS) + f"Sitemap: {site}/sitemap.xml\n")
+        else:
+            robots = "User-agent: *\nDisallow: /\n"
+        (self.out / "robots.txt").write_text(robots)
+        pairs = sorted({f'{t}|{s["area"]}' for s in self.suppliers for t in {p.get("tool") for p in s.get("prices") or [] if money(p.get("day"))} if t in TOOLS})
+        index = {"tools": [{"n": t["name"], "u": f'/hire/{c["slug"]}/{t["slug"]}/', "s": t["slug"], "k": t.get("also") or []} for c in CATALOGUE for t in c["tools"]],
+                 "cats": [{"n": c["name"], "u": f'/hire/{c["slug"]}/'} for c in CATALOGUE],
+                 "areas": [{"n": a["name"], "s": a["slug"], "d": a.get("districts") or []} for a in self.live_areas()], "pairs": pairs}
+        (self.out / "search.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")))
+        priced = sum(1 for s in self.suppliers if any(money(p.get("day")) for p in s.get("prices") or []))
+        counts = (f"- Hire companies listed on {nice_date(self.updated)}: {len(self.suppliers):,} across {len(self.live_areas()):,} areas; {priced:,} publish prices\n"
+                  if self.suppliers else "")
+        (self.out / "llms.txt").write_text(
+            "# Hireswoop\n\n"
+            "> A UK comparison service for tool and equipment hire. It lists local hire companies, shows their day, weekend and week prices side by side "
+            "where they publish them, and passes quote requests to companies that don't.\n\n"
+            + counts +
+            f"- Covers {len(CATALOGUE)} categories and {len(TOOLS)} tools: " + ", ".join(c["name"] for c in CATALOGUE) + "\n"
+            "- Free for customers. Hireswoop is not a hire company; the hire agreement is with the hire company.\n"
+            "- Prices come from the hire company or its published price list, include VAT unless stated, and show the date last checked.\n"
+            "- Hire companies: Listed and Priced are free. Bookable takes a 10% deposit from the customer, kept as Hireswoop's fee.\n"
+            f"- Contact: {cfg['contact_email']}\n\n## Pages\n\n"
+            f"- [Home]({site}/): search by tool and postcode or town\n- [Browse tools]({site}/hire/): every category and tool\n"
+            + (f"- [Areas]({site}/tool-hire/): hire companies by town\n" if self.suppliers else "")
+            + f"- [How it works]({site}/how-it-works/): where listings and prices come from and how results are ordered\n"
+            f"- [For hire companies]({site}/for-hire-companies/): the listing options and what each costs\n"
+            + "".join(f"- [{c['name']} hire]({site}/hire/{c['slug']}/): {c['blurb']}\n" for c in CATALOGUE)
+            + "".join(f"- [{g['title']}]({site}/guides/{g['slug']}/): {g['description']}\n" for g in GUIDES)
+            + f"- [Privacy notice]({site}/privacy/)\n- [Terms of use]({site}/terms/)\n")
+
+    def build(self) -> None:
+        if self.out.exists():
+            shutil.rmtree(self.out)
+        shutil.copytree(ROOT / "static", self.out)
+        self.home()
+        self.catalogue_pages()
+        self.area_pages()
+        self.supplier_pages()
+        self.guide_pages()
+        self.simple_pages()
+        self.machine_files()
+
+
+def main() -> int:
+    cfg = json.loads((ROOT / "config.json").read_text())
+    if len(sys.argv) > 1:
+        data = json.loads(Path(sys.argv[1]).read_text())
+    elif cfg.get("data_url"):
+        req = urllib.request.Request(cfg["data_url"], headers={"User-Agent": "hireswoop-site-build"})
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            data = json.loads(resp.read())
+    else:
+        data = {}
+    n = len(data.get("suppliers") or [])
+    if cfg.get("launched") and n < MIN_SUPPLIERS_WHEN_LIVE:
+        print(f"Refusing to publish: only {n} hire companies in the data, which suggests a data fault.")
+        return 1
+    site = Site(cfg, data, ROOT / "dist")
+    site.build()
+    print(f"Built {len(site.paths)} public pages with {len(site.suppliers)} hire companies.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
