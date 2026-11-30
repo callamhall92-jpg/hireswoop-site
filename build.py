@@ -228,7 +228,7 @@ class Site:
         for i, (s, p) in enumerate(rows):
             best = ' <span class="pill pill-good">Lowest day price</span>' if i == 0 and len(rows) > 1 else ""
             checked = f"Checked {nice_date(p.get('checked'))}" if nice_date(p.get("checked")) else ""
-            sub = ", ".join(x for x in (e(s.get("town")), checked) if x)
+            sub = ", ".join(x for x in (e(p.get("variant")), e(s.get("town")), checked) if x)
             cells = "".join(f'<div class="price">{money(p.get(k)) or "&ndash;"}<small>{lab}</small></div>' for k, lab in (("day", "Day"), ("weekend", "Weekend"), ("week", "Week")))
             out.append(f'<div class="row"><div class="name">{e(s["name"])}{best}<small>{sub}</small></div>{cells}'
                        f'<div class="act"><a class="btn btn-light" href="/hire-companies/{s["slug"]}/">View details</a></div></div>')
@@ -362,7 +362,7 @@ class Site:
             for p in sorted(s.get("prices") or [], key=lambda p: str(p.get("tool"))):
                 if p.get("tool") in TOOLS and money(p.get("day")):
                     c, t = TOOLS[p["tool"]]
-                    rows += (f'<div class="row"><div class="name"><a href="/hire/{c["slug"]}/{t["slug"]}/">{e(t["name"])}</a><small>Checked {nice_date(p.get("checked")) or nice_date(self.updated)}</small></div>'
+                    rows += (f'<div class="row"><div class="name"><a href="/hire/{c["slug"]}/{t["slug"]}/">{e(t["name"])}</a><small>{e(p["variant"]) + ", " if p.get("variant") else ""}Checked {nice_date(p.get("checked")) or nice_date(self.updated)}</small></div>'
                              + "".join(f'<div class="price">{money(p.get(k)) or "&ndash;"}<small>{lab}</small></div>' for k, lab in (("day", "Day"), ("weekend", "Weekend"), ("week", "Week"))) + "<div></div></div>")
             prices = (f'<div class="demo demo-wide"><div class="demo-head"><strong>Prices</strong></div><div class="row row-head" aria-hidden="true"><span>Tool</span><span>Day</span><span>Weekend</span><span>Week</span><span></span></div>'
                       f'{rows}<p class="demo-foot">Prices include VAT. Confirm the full price, including delivery, with the hire company.</p></div>' if rows
