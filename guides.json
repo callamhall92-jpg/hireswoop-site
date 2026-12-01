@@ -27,6 +27,27 @@
    "description": "Which sanders to hire, how the hire and the sanding sheets are priced, how long to book, and how to control the dust.",
    "date": "2026-11-30",
    "hook": "Sanding a floor takes two machines: a drum sander for the main area and an edger for the strip along the skirting. Most hire shops price them as a pair.\n\nThe sheets are charged on top, and the dust needs more than a paper mask. The HSE points to on-tool extraction and an FFP3.\n\nOur guide covers the machines, the real cost and how long to book them for."
+  },
+  {
+   "slug": "breaking-up-concrete-which-breaker-to-hire",
+   "title": "Breaking up a concrete path or slab: which breaker to hire",
+   "description": "How to choose between a medium breaker, a heavy breaker and a digger-mounted breaker, and how to handle the vibration and dust.",
+   "date": "2026-12-01",
+   "hook": "A hand-held breaker is one of the highest-vibration tools you can pick up. The HSE puts typical machines at 5 to 20 m/s².\n\nMount the same breaker on a mini digger and less than 1 m/s² reaches the operator's hands. For a big slab it is often quicker too.\n\nOur guide covers which breaker suits which job, technique, dust and what to ask the hire shop."
+  },
+  {
+   "slug": "laying-a-patio-or-driveway-what-to-hire",
+   "title": "Laying a patio or driveway: the compaction and cutting kit to hire",
+   "description": "The machines a paving job needs at each stage, and how to cut slabs and blocks while keeping silica dust under control.",
+   "date": "2026-12-01",
+   "hook": "Cutting paving with a disc cutter is classed as high-risk work by the HSE. Dry cutting can put up to 70 mg/m³ of silica dust in the air.\n\nA block splitter makes none. Where you do need the saw, it should have a water kit, and you still need an FFP3 mask.\n\nOur guide covers the kit for each stage of a patio or drive and what to ask the hire shop."
+  },
+  {
+   "slug": "hiring-a-generator-size-and-safety",
+   "title": "Hiring a generator: working out the size and using it safely",
+   "description": "How to tell a hire company what you need to power, the types of generator on offer, and how to avoid the risks from fumes and fuel.",
+   "date": "2026-12-01",
+   "hook": "A petrol generator in an enclosed space can produce a lethal level of carbon monoxide within a few minutes. That includes garages, marquees and trenches.\n\nSo it runs outside, away from doors and windows, every time. If the work is indoors, hire a battery unit.\n\nOur guide covers sizing, the main types, fuel and what to ask the hire shop."
   }
  ]
 }
