@@ -75,7 +75,7 @@ def test_areas_without_companies_get_no_page(tmp_path):
 
 
 def test_forms_only_appear_once_their_endpoint_is_set(tmp_path):
-    _, out = make(tmp_path)
+    _, out = make(tmp_path, claim_url="", quote_url="")
     assert "<form class=\"form\"" not in read(out, "/claim/") and "mailto:hello@hireswoop.co.uk" in read(out, "/claim/")
     _, out = make(tmp_path, claim_url="https://example.test/claim", quote_url="https://example.test/quote")
     claim, quote = read(out, "/claim/"), read(out, "/request-a-quote/")
