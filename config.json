@@ -10,5 +10,6 @@
   "hit_url": "https://bbfkwgfmblxaneudyzfr.supabase.co/functions/v1/count?k=hit",
   "analytics_token": "04092ba7044b4fbf8446d94d0f484b3a",
   "indexnow_key": "3242540306a279d3802f2bf3fc05797d",
-  "out_url": "https://bbfkwgfmblxaneudyzfr.supabase.co/functions/v1/count?k=out"
+  "out_url": "https://bbfkwgfmblxaneudyzfr.supabase.co/functions/v1/count?k=out",
+  "launch_at_companies": 100
 }

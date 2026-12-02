@@ -143,3 +143,31 @@ def test_catalogue_is_well_formed():
         assert re.fullmatch(r"[a-z0-9-]+", c["slug"]) and len(c["checks"]) >= 3 and len(c["tools"]) >= 4
         for t in c["tools"]:
             assert re.fullmatch(r"[a-z0-9-]+", t["slug"]) and 20 <= len(t["desc"]) <= 160 and "—" not in t["desc"]
+
+
+def test_every_tool_has_our_own_drawing(tmp_path):
+    _, out = make(tmp_path, data={})
+    for c in build.CATALOGUE:
+        for t in c["tools"]:
+            drawing = (out / "art" / f'{t["slug"]}.svg').read_text()
+            assert drawing.startswith("<svg") and "http://www.w3.org/2000/svg" in drawing and "<script" not in drawing and "href" not in drawing
+            assert f'/art/{t["slug"]}.svg' in read(out, f'/hire/{c["slug"]}/{t["slug"]}/')
+    assert 'class="has-art"' in read(out, "/hire/")
+
+
+def test_claim_form_asks_permission_for_images_and_never_assumes_it(tmp_path):
+    _, out = make(tmp_path, claim_url="https://example.test/claim")
+    claim = read(out, "/claim/")
+    assert 'name="images_ok" type="checkbox" value="yes"' in claim and "checked" not in claim
+    assert "given us permission" in read(out, "/terms/")
+
+
+def test_site_becomes_visible_once_enough_companies_are_loaded(tmp_path):
+    many = {**SAMPLE, "suppliers": [{**SAMPLE["suppliers"][0], "slug": f"co-{i}", "name": f"Company {i}"} for i in range(100)]}
+    _, out = make(tmp_path / "a", data={**many, "suppliers": many["suppliers"][:99]}, launched=False, launch_at_companies=100)
+    assert "Disallow: /" in (out / "robots.txt").read_text() and "noindex" in read(out, "/")
+    _, out = make(tmp_path / "b", data=many, launched=False, launch_at_companies=100)
+    assert "Disallow: /" not in (out / "robots.txt").read_text() and "noindex" not in read(out, "/")
+    two_branches = {**SAMPLE, "suppliers": [{**SAMPLE["suppliers"][0], "slug": f"co-{i}", "name": "One Company"} for i in range(100)]}
+    _, out = make(tmp_path / "c", data=two_branches, launched=False, launch_at_companies=100)
+    assert "Disallow: /" in (out / "robots.txt").read_text()                # 100 branches of one company is still one company

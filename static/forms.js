@@ -16,7 +16,7 @@
     var body = { page: location.pathname, referrer: from().ref || "", utm: from().utm || "", landing: from().landing || "" }, missing = null;
     Array.prototype.forEach.call(form.elements, function (el) {
       if (!el.name) return;
-      body[el.name] = el.value.trim();
+      body[el.name] = el.type === "checkbox" ? (el.checked ? "yes" : "") : el.value.trim();
       if (el.required && !body[el.name] && !missing) missing = el;
     });
     if (missing) {
