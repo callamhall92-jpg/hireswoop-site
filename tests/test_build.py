@@ -112,7 +112,7 @@ def test_search_index_and_llms(tmp_path):
 
 
 def test_tracking_hooks_only_when_configured(tmp_path):
-    _, out = make(tmp_path)
+    _, out = make(tmp_path, hit_url="", search_log_url="")
     assert "window.HS" not in read(out, "/")
     _, out = make(tmp_path, hit_url="https://example.test/hit", search_log_url="https://example.test/log")
     assert '"hit_url": "https://example.test/hit"' in read(out, "/")
