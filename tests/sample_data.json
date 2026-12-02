@@ -5,7 +5,7 @@
  "suppliers": [
   {"slug": "sample-hire-one", "name": "Sample Hire One", "area": "tonbridge", "town": "Tonbridge", "postcode": "TN9 1AA", "address": "1 Sample Road", "phone": "01732 000000",
    "website": "https://example.co.uk", "hours": "Mon to Fri 7.30am to 5pm", "claimed": true, "categories": ["diggers-and-excavators", "flooring"],
-   "prices": [{"tool": "mini-digger", "variant": "1.5 tonne", "day": 108, "weekend": 156, "week": 312, "checked": "2027-01-05"}, {"tool": "floor-sander", "day": 42.5, "weekend": 60, "week": 110, "checked": "2027-01-05"}]},
+   "prices": [{"tool": "mini-digger", "variant": "1.5 tonne", "url": "https://example.co.uk/hire/mini-digger?size=1.5", "day": 108, "weekend": 156, "week": 312, "checked": "2027-01-05"}, {"tool": "floor-sander", "day": 42.5, "weekend": 60, "week": 110, "checked": "2027-01-05"}]},
   {"slug": "sample-hire-two", "name": "Sample Hire Two", "area": "tonbridge", "town": "Tonbridge", "postcode": "TN10 3AA", "claimed": false, "categories": ["diggers-and-excavators"],
    "prices": [{"tool": "mini-digger", "day": 120, "weekend": 150, "week": 336, "checked": "2027-01-06"}]},
   {"slug": "sample-hire-three", "name": "Sample <b>Hire</b> & Three", "area": "tonbridge", "town": "Tonbridge", "website": "javascript:alert(1)", "claimed": false, "categories": ["diggers-and-excavators"], "prices": []},

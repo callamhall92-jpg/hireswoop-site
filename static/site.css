@@ -197,3 +197,8 @@ h3{font-size:1.0625rem;letter-spacing:-.01em;line-height:1.3;font-weight:600}
   .form .two{grid-template-columns:1fr}
   .cats-wide,.cards{grid-template-columns:1fr}
 }
+
+.row .act{display:flex;gap:.4rem;justify-content:flex-end;flex-wrap:wrap}
+.row .act .btn{white-space:nowrap}
+@media (min-width:52.01rem){.demo-wide .row{grid-template-columns:minmax(0,1.3fr) repeat(3,5rem) 15.5rem}}
+.more a.btn{text-decoration:none}

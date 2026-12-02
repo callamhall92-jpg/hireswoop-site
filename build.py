@@ -56,6 +56,16 @@ def safe_url(url) -> str:
     return url if re.match(r"^https?://[^\s\"'<>]+$", url) else ""
 
 
+def out_link(url, slug: str, kind: str, label: str, cls: str = "") -> str:
+    """A link through to a hire company, tagged so they can see in their own figures that the visit came from Hireswoop,
+    and marked so we can count the click."""
+    url = safe_url(url)
+    if not url:
+        return ""
+    tagged = url + ("&" if "?" in url else "?") + "utm_source=hireswoop&utm_medium=referral"
+    return f'<a{" class=" + chr(34) + cls + chr(34) if cls else ""} href="{e(tagged)}" data-out="{e(slug)}" data-kind="{kind}" rel="noopener" target="_blank">{e(label)}</a>'
+
+
 def money(value) -> str:
     try:
         n = float(value)
@@ -192,7 +202,7 @@ class Site:
         self.suppliers = [s for s in data.get("suppliers") or []
                           if re.fullmatch(r"[a-z0-9-]+", str(s.get("slug", ""))) and s.get("area") in self.areas and s.get("name")]
         self.updated = str(data.get("updated") or datetime.date.today().isoformat())[:10]
-        hooks = {k: cfg.get(k) for k in ("hit_url", "search_log_url") if cfg.get(k)}
+        hooks = {k: cfg.get(k) for k in ("hit_url", "search_log_url", "out_url") if cfg.get(k)}
         self.hooks = f"<script>window.HS={json.dumps(hooks)}</script>" if hooks else ""
 
     def write(self, path: str, title: str, description: str, body: str, head_extra: str = "", private: bool = False) -> None:
@@ -231,7 +241,8 @@ class Site:
             sub = ", ".join(x for x in (e(p.get("variant")), e(s.get("town")), checked) if x)
             cells = "".join(f'<div class="price">{money(p.get(k)) or "&ndash;"}<small>{lab}</small></div>' for k, lab in (("day", "Day"), ("weekend", "Weekend"), ("week", "Week")))
             out.append(f'<div class="row"><div class="name">{e(s["name"])}{best}<small>{sub}</small></div>{cells}'
-                       f'<div class="act"><a class="btn btn-light" href="/hire-companies/{s["slug"]}/">View details</a></div></div>')
+                       f'<div class="act">{out_link(p.get("url"), s["slug"], "product", "View on their site", "btn") or ""}'
+                       f'<a class="btn btn-light" href="/hire-companies/{s["slug"]}/">Details</a></div></div>')
         for s in unpriced:
             out.append(f'<div class="row"><div class="name">{e(s["name"])}<small>{e(s.get("town"))}</small></div><div class="none">Prices on request</div>'
                        f'<div class="act"><a class="btn" href="/request-a-quote/?tool={e(tool["name"])}">Request a quote</a></div></div>')
@@ -355,15 +366,16 @@ class Site:
             web, phone = safe_url(s.get("website")), re.sub(r"[^0-9+ ]", "", str(s.get("phone") or ""))
             facts = "".join(f"<li>{x}</li>" for x in (
                 e(", ".join(x for x in (s.get("address"), s.get("town"), s.get("postcode")) if x)),
-                f'<a href="tel:{e(phone.replace(" ", ""))}">{e(phone)}</a>' if phone else "",
-                f'<a href="{e(web)}" rel="nofollow noopener">{e(re.sub(r"^https?://(www[.])?", "", web).rstrip("/"))}</a>' if web else "",
+                f'<a href="tel:{e(phone.replace(" ", ""))}" data-out="{s["slug"]}" data-kind="phone">{e(phone)}</a>' if phone else "",
+                out_link(web, s["slug"], "site", re.sub(r"^https?://(www[.])?", "", web).rstrip("/")),
                 e(s.get("hours"))) if x)
             rows = ""
             for p in sorted(s.get("prices") or [], key=lambda p: str(p.get("tool"))):
                 if p.get("tool") in TOOLS and money(p.get("day")):
                     c, t = TOOLS[p["tool"]]
                     rows += (f'<div class="row"><div class="name"><a href="/hire/{c["slug"]}/{t["slug"]}/">{e(t["name"])}</a><small>{e(p["variant"]) + ", " if p.get("variant") else ""}Checked {nice_date(p.get("checked")) or nice_date(self.updated)}</small></div>'
-                             + "".join(f'<div class="price">{money(p.get(k)) or "&ndash;"}<small>{lab}</small></div>' for k, lab in (("day", "Day"), ("weekend", "Weekend"), ("week", "Week"))) + "<div></div></div>")
+                             + "".join(f'<div class="price">{money(p.get(k)) or "&ndash;"}<small>{lab}</small></div>' for k, lab in (("day", "Day"), ("weekend", "Weekend"), ("week", "Week")))
+                             + f'<div class="act">{out_link(p.get("url"), s["slug"], "product", "View on their site", "btn btn-light")}</div></div>')
             prices = (f'<div class="demo demo-wide"><div class="demo-head"><strong>Prices</strong></div><div class="row row-head" aria-hidden="true"><span>Tool</span><span>Day</span><span>Weekend</span><span>Week</span><span></span></div>'
                       f'{rows}<p class="demo-foot">Prices include VAT. Confirm the full price, including delivery, with the hire company.</p></div>' if rows
                       else '<div class="note"><p>This company hasn\'t published prices yet. Request a quote and we\'ll pass it on.</p></div>')
@@ -375,6 +387,7 @@ class Site:
             self.write(path, f'{s["name"]}, tool hire in {a["name"]} | Hireswoop',
                        f'{s["name"]} in {a["name"]}: what they hire out, contact details and prices where published.',
                        f'<main id="main" class="wrap page">{nav}<h1>{e(s["name"])}</h1>{claimed}<ul class="facts">{facts}</ul>'
+                       f'{(chr(60) + "p class=" + chr(34) + "more" + chr(34) + chr(62) + out_link(web, s["slug"], "site", "Visit " + s["name"] + chr(39) + "s website", "btn") + "</p>") if web else ""}'
                        f'{prices}<h2 class="h-sub">What they hire out</h2><div class="chips chips-left">{cats}</div>{cta_box()}</main>', ld + json_ld(biz))
 
     def simple_pages(self) -> None:
