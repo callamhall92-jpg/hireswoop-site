@@ -26,6 +26,7 @@ MIN_SUPPLIERS_WHEN_LIVE = 20
 _OUT = json.loads((ROOT / "data" / "outcodes.json").read_text())
 DISTRICTS, PLACES = _OUT["districts"], _OUT["places"]
 NEAR_MILES = 10          # a depot this close to a town is shown on that town's pages
+DELIVERY_CAP = 30         # a published delivery distance widens a depot's reach, up to this
 SEARCH_MILES = 20        # a postcode this close to a town we cover is sent to that town
 NOINDEX = '<meta name="robots" content="noindex">'
 AI_CRAWLERS = ("OAI-SearchBot", "ChatGPT-User", "GPTBot", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended")
@@ -236,19 +237,25 @@ class Site:
         self.companies = len({s["name"].strip().lower() for s in self.suppliers})
         self.cfg = {**cfg, "launched": bool(cfg.get("launched") or self.companies >= int(cfg.get("launch_at_companies") or 10 ** 9))}
         # Where things are: each depot sits at the centre of its postcode district, each town at the middle of its depots.
-        self.at = {s["slug"]: DISTRICTS[district(s.get("postcode"))] for s in self.suppliers if district(s.get("postcode")) in DISTRICTS}
+        self.at = {}
+        for s in self.suppliers:
+            if isinstance(s.get("lat"), (int, float)) and isinstance(s.get("lng"), (int, float)):
+                self.at[s["slug"]] = [float(s["lat"]), float(s["lng"])]           # the depot's own postcode
+            elif district(s.get("postcode")) in DISTRICTS:
+                self.at[s["slug"]] = DISTRICTS[district(s.get("postcode"))]      # the middle of its postcode district
         self.centre: dict[str, list[float]] = {}
         for a in {s["area"] for s in self.suppliers}:
             pts = [self.at[s["slug"]] for s in self.suppliers if s["area"] == a and s["slug"] in self.at] or [DISTRICTS[d] for d in self.areas[a].get("districts") or [] if d in DISTRICTS]
             if pts:
                 self.centre[a] = [sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)]
-        # reach[town][depot] = miles, for the town's own depots (0) and those within NEAR_MILES of it
+        # reach[town][depot] = miles, for the town's own depots (0) and those close enough to serve it:
+        # within NEAR_MILES, or within the distance the company says it delivers
         self.reach: dict[str, dict[str, float]] = {a: {} for a in {s["area"] for s in self.suppliers}}
         for s in self.suppliers:
             self.reach[s["area"]][s["slug"]] = 0.0
             if s["slug"] in self.at:
                 for a, c in self.centre.items():
-                    if a != s["area"] and (d := miles(c, self.at[s["slug"]])) <= NEAR_MILES:
+                    if a != s["area"] and (d := miles(c, self.at[s["slug"]])) <= max(NEAR_MILES, min(self.delivers(s), DELIVERY_CAP)):
                         self.reach[a][s["slug"]] = d
         self.updated = str(data.get("updated") or datetime.date.today().isoformat())[:10]
         hooks = {k: cfg.get(k) for k in ("hit_url", "search_log_url", "out_url") if cfg.get(k)}
@@ -272,10 +279,23 @@ class Site:
             self.paths.append(path)
 
     # ---- directory data ----
+    @staticmethod
+    def delivers(s: dict) -> int:
+        d = s.get("delivery_miles")
+        return int(d) if isinstance(d, (int, float)) and not isinstance(d, bool) and d > 0 else 0
+
     def prices_for(self, tool: str, area: str | None = None) -> list[tuple[dict, dict]]:
         """Prices for a tool: everywhere, or from the depots in a town and close to it."""
         rows = [(s, p) for s in self.suppliers if area is None or s["slug"] in self.reach.get(area, {}) for p in s.get("prices") or []
                 if p.get("tool") == tool and money(p.get("day"))]
+        if area:
+            # One row per company in a town: its nearest depot. A chain with six depots nearby is still one choice.
+            nearest: dict[str, tuple[dict, dict]] = {}
+            for s, p in rows:
+                key = s.get("chain") or s["name"].strip().lower()
+                if key not in nearest or self.reach[area][s["slug"]] < self.reach[area][nearest[key][0]["slug"]]:
+                    nearest[key] = (s, p)
+            rows = list(nearest.values())
         return sorted(rows, key=lambda r: float(r[1]["day"]))
 
     def unpriced_for(self, cat: str, tool: str, area: str) -> list[dict]:
@@ -284,7 +304,10 @@ class Site:
 
     def away(self, area: str | None, s: dict) -> str:
         d = self.reach.get(area or "", {}).get(s["slug"], 0)
-        return f"about {max(1, round(d))} {'mile' if round(d) <= 1 else 'miles'} away" if d else ""
+        if not d:
+            return ""
+        far = f"about {max(1, round(d))} {'mile' if round(d) <= 1 else 'miles'} away"
+        return far + (", delivers here" if d > NEAR_MILES else "")
 
     def compare(self, tool: dict, rows: list[tuple[dict, dict]], unpriced: list[dict], heading: str, area: str | None = None) -> str:
         out = [f'<div class="demo demo-wide"><div class="demo-head"><strong>{e(heading)}</strong></div>',
@@ -426,7 +449,8 @@ class Site:
                 e(", ".join(x for x in (s.get("address"), s.get("town"), s.get("postcode")) if x)),
                 f'<a href="tel:{e(phone.replace(" ", ""))}" data-out="{s["slug"]}" data-kind="phone">{e(phone)}</a>' if phone else "",
                 out_link(web, s["slug"], "site", re.sub(r"^https?://(www[.])?", "", web).rstrip("/")),
-                e(s.get("hours"))) if x)
+                e(s.get("hours")),
+                e(s.get("delivery_note") or (f"Delivers within {self.delivers(s)} miles" if self.delivers(s) else ""))) if x)
             rows = ""
             for p in sorted(s.get("prices") or [], key=lambda p: str(p.get("tool"))):
                 if p.get("tool") in TOOLS and money(p.get("day")):

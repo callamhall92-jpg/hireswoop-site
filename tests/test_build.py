@@ -186,3 +186,20 @@ def test_a_depot_in_the_next_town_shows_on_this_towns_pages_with_its_distance(tm
     index = json.loads((out / "search.json").read_text())
     assert "wood-chipper|tonbridge" in index["pairs"] and index["near"]["TN12"] in ("tonbridge", "sevenoaks") and "BT1" not in index["near"]
     assert build.miles([51.19, 0.277], [51.276, 0.185]) < 8
+
+
+def test_exact_positions_delivery_reach_and_one_row_per_company(tmp_path):
+    area = lambda slug, name, d: {"slug": slug, "name": name, "districts": [d]}
+    price = [{"tool": "wood-chipper", "day": 80}]
+    maidstone = {"slug": "wide-hire-maidstone", "name": "Wide Hire", "area": "maidstone", "town": "Maidstone", "postcode": "ME14 1AA", "lat": 51.27, "lng": 0.52,
+                 "delivery_miles": 25, "delivery_note": "Delivers across Kent, up to 25 miles", "prices": price}
+    chain_a = {"slug": "chain-sevenoaks", "name": "Chain Hire Sevenoaks", "chain": "hss", "area": "sevenoaks", "town": "Sevenoaks", "postcode": "TN13 1AA", "prices": price}
+    chain_b = {"slug": "chain-tunbridge-wells", "name": "Chain Hire Tunbridge Wells", "chain": "hss", "area": "tunbridge-wells", "town": "Tunbridge Wells", "postcode": "TN1 1AA", "prices": price}
+    data = {**SAMPLE, "areas": SAMPLE["areas"] + [area("maidstone", "Maidstone", "ME14"), area("sevenoaks", "Sevenoaks", "TN13"), area("tunbridge-wells", "Tunbridge Wells", "TN1")],
+            "suppliers": SAMPLE["suppliers"] + [maidstone, chain_a, chain_b]}
+    site, out = make(tmp_path, data=data)
+    assert site.at["wide-hire-maidstone"] == [51.27, 0.52]
+    page = read(out, "/hire/garden-and-landscaping/wood-chipper/tonbridge/")
+    assert "Wide Hire" in page and "delivers here" in page                      # over 10 miles away, inside its delivery distance
+    assert page.count("Chain Hire") == 1                                        # the nearer of the chain's two depots only
+    assert "Delivers across Kent" in read(out, "/hire-companies/wide-hire-maidstone/")
