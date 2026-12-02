@@ -8,6 +8,6 @@
   "quote_url": "https://bbfkwgfmblxaneudyzfr.supabase.co/functions/v1/form?kind=quote",
   "search_log_url": "https://bbfkwgfmblxaneudyzfr.supabase.co/functions/v1/count?k=search",
   "hit_url": "https://bbfkwgfmblxaneudyzfr.supabase.co/functions/v1/count?k=hit",
-  "analytics_token": "",
+  "analytics_token": "04092ba7044b4fbf8446d94d0f484b3a",
   "indexnow_key": "3242540306a279d3802f2bf3fc05797d"
 }
