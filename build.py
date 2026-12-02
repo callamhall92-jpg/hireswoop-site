@@ -14,6 +14,8 @@ import urllib.request
 from pathlib import Path
 from string import Template
 
+from art import ART, svg
+
 ROOT = Path(__file__).parent
 CATALOGUE = json.loads((ROOT / "catalogue.json").read_text())["categories"]
 GUIDES = json.loads((ROOT / "guides.json").read_text())["guides"]
@@ -113,8 +115,17 @@ def faq_block(cfg: dict) -> str:
     return '<div class="faq">' + "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in faq(cfg)) + "</div>"
 
 
+def art(slug: str, size: int = 48) -> str:
+    """Our own drawing of a tool. Decorative, so it carries no alt text."""
+    return f'<img class="art" src="/art/{slug}.svg" alt="" width="{size}" height="{size}" loading="lazy">' if slug in ART else ""
+
+
+def tile(href: str, slug: str, name: str, text: str) -> str:
+    return f'<li><a class="has-art" href="{href}">{art(slug)}<span class="tile-text"><strong>{e(name)}</strong><span>{e(text)}</span></span></a></li>'
+
+
 def cat_tiles() -> str:
-    return "\n".join(f'        <li><a href="/hire/{c["slug"]}/"><strong>{e(c["name"])}</strong><span>{e(c["blurb"])}</span></a></li>' for c in CATALOGUE)
+    return "\n".join("        " + tile(f'/hire/{c["slug"]}/', c["tools"][0]["slug"], c["name"], c["blurb"]) for c in CATALOGUE)
 
 
 def cta_box(tool: str = "") -> str:
@@ -161,6 +172,9 @@ CLAIM_FORM = ('<form class="form" data-endpoint="$endpoint" data-done="Thanks. C
               '<label for="c-option">Which option interests you?</label><select id="c-option" name="option"><option>Listed (free)</option><option>Priced (free)</option>'
               '<option>Bookable, when it opens</option><option>Not sure yet</option></select>'
               '<label for="c-notes">Anything else? <span class="opt">Optional</span></label><textarea id="c-notes" name="notes" rows="3"></textarea>'
+              '<label class="tick" for="c-images"><input id="c-images" name="images_ok" type="checkbox" value="yes">'
+              '<span>You may show our logo and the product images from our website on our Hireswoop listing. <span class="opt">Optional</span></span></label>'
+              '<p class="fine">Listings without this show our own drawings instead. You can withdraw it at any time by emailing us.</p>'
               + HEARD + TRAP +
               '<p class="fine">We use these details to verify the claim and manage the listing. See our <a href="/privacy/">privacy notice</a>.</p>'
               '<button class="btn" type="submit">Claim listing</button><p class="msg" role="status"></p></form>')
@@ -195,12 +209,15 @@ def _versioned(match) -> str:
 
 class Site:
     def __init__(self, cfg: dict, data: dict, out: Path):
-        self.cfg, self.data, self.out = cfg, data, out
+        self.data, self.out = data, out
         self.base = (ROOT / "templates" / "base.html").read_text()
         self.paths: list[str] = []
         self.areas = {a["slug"]: a for a in data.get("areas") or [] if re.fullmatch(r"[a-z0-9-]+", str(a.get("slug", "")))}
         self.suppliers = [s for s in data.get("suppliers") or []
                           if re.fullmatch(r"[a-z0-9-]+", str(s.get("slug", ""))) and s.get("area") in self.areas and s.get("name")]
+        # The site stays hidden from search engines until the switch is on, or enough hire companies are loaded to be worth finding.
+        self.companies = len({s["name"].strip().lower() for s in self.suppliers})
+        self.cfg = {**cfg, "launched": bool(cfg.get("launched") or self.companies >= int(cfg.get("launch_at_companies") or 10 ** 9))}
         self.updated = str(data.get("updated") or datetime.date.today().isoformat())[:10]
         hooks = {k: cfg.get(k) for k in ("hit_url", "search_log_url", "out_url") if cfg.get(k)}
         self.hooks = f"<script>window.HS={json.dumps(hooks)}</script>" if hooks else ""
@@ -285,7 +302,7 @@ class Site:
                    f'{search_form(compact=True)}<ul class="cats">{cat_tiles()}</ul></main>', ld)
         for c in CATALOGUE:
             nav, ld = crumbs(cfg, [("Home", "/"), ("Browse tools", "/hire/"), (c["name"], f'/hire/{c["slug"]}/')])
-            tiles = "".join(f'<li><a href="/hire/{c["slug"]}/{t["slug"]}/"><strong>{e(t["name"])}</strong><span>{e(t["desc"])}</span></a></li>' for t in c["tools"])
+            tiles = "".join(tile(f'/hire/{c["slug"]}/{t["slug"]}/', t["slug"], t["name"], t["desc"]) for t in c["tools"])
             checks = "".join(f"<li>{e(x)}</li>" for x in c["checks"])
             self.write(f'/hire/{c["slug"]}/', f'{c["name"]} hire: compare prices near you | Hireswoop',
                        f'Compare {c["name"].lower()} hire from companies near you. {c["blurb"]}.',
@@ -309,11 +326,11 @@ class Site:
             links = "".join(f'<a href="{path}{a}/">{e(self.areas[a]["name"])}</a>' for a in priced_areas)
             area_links = f'<h2>{e(t["name"])} hire by area</h2><div class="chips chips-left">{links}</div>'
         also = f'<p class="fine">Also called: {e(", ".join(t["also"]))}.</p>' if t.get("also") else ""
-        others = "".join(f'<li><a href="/hire/{c["slug"]}/{o["slug"]}/"><strong>{e(o["name"])}</strong><span>{e(o["desc"])}</span></a></li>' for o in c["tools"] if o["slug"] != t["slug"])
+        others = "".join(tile(f'/hire/{c["slug"]}/{o["slug"]}/', o["slug"], o["name"], o["desc"]) for o in c["tools"] if o["slug"] != t["slug"])
         checks = "".join(f"<li>{e(x)}</li>" for x in c["checks"])
         self.write(path, f'{t["name"]} hire: compare prices near you | Hireswoop',
                    f'Compare {t["name"].lower()} hire prices from companies near you. {t["desc"]}',
-                   f'<main id="main" class="wrap page">{nav}<h1>{e(t["name"])} hire</h1><p class="lede">{e(t["desc"])}</p>{also}{guide}'
+                   f'<main id="main" class="wrap page">{nav}<div class="tool-head">{art(t["slug"], 96)}<div><h1>{e(t["name"])} hire</h1><p class="lede">{e(t["desc"])}</p></div></div>{also}{guide}'
                    f'{search_form(t["name"], compact=True)}<div class="doc doc-in">{area_links}<h2>Before you hire</h2><ul>{checks}</ul></div>{cta_box(t["name"])}'
                    f'<h2 class="h-sub">More in {e(c["name"].lower())}</h2><ul class="cats cats-wide">{others}</ul></main>', ld)
         for a in priced_areas:
@@ -325,7 +342,7 @@ class Site:
             low = money(local[0][1]["day"])
             self.write(apath, f'{t["name"]} hire in {area["name"]} from {low} a day | Hireswoop',
                        f'Compare {t["name"].lower()} hire in {area["name"]}: {len(local)} {"price" if len(local) == 1 else "prices"} from local hire companies, from {low} a day including VAT.',
-                       f'<main id="main" class="wrap page">{nav2}<h1>{e(t["name"])} hire in {e(area["name"])}</h1><p class="lede">{e(t["desc"])}</p>{table}'
+                       f'<main id="main" class="wrap page">{nav2}<div class="tool-head">{art(t["slug"], 96)}<div><h1>{e(t["name"])} hire in {e(area["name"])}</h1><p class="lede">{e(t["desc"])}</p></div></div>{table}'
                        f'<div class="doc doc-in"><h2>Before you hire</h2><ul>{checks}</ul></div>{cta_box(t["name"])}'
                        f'<p class="more"><a href="/tool-hire/{a}/">All tool hire in {e(area["name"])}</a></p></main>', ld2)
 
@@ -471,6 +488,9 @@ class Site:
         if self.out.exists():
             shutil.rmtree(self.out)
         shutil.copytree(ROOT / "static", self.out)
+        (self.out / "art").mkdir()
+        for slug, inner in ART.items():
+            (self.out / "art" / f"{slug}.svg").write_text(svg(inner))
         self.home()
         self.catalogue_pages()
         self.area_pages()
@@ -496,7 +516,8 @@ def main() -> int:
         return 1
     site = Site(cfg, data, ROOT / "dist")
     site.build()
-    print(f"Built {len(site.paths)} public pages with {len(site.suppliers)} hire companies.")
+    print(f"Built {len(site.paths)} public pages with {site.companies} hire companies in {len(site.suppliers)} branches. "
+          f"{'Visible to' if site.cfg['launched'] else 'Hidden from'} search engines.")
     return 0
 
 

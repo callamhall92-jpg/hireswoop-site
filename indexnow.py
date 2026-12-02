@@ -19,7 +19,7 @@ def urls(sitemap: str, everything: bool) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    if not CFG.get("launched"):
+    if "Disallow: /" in open("dist/robots.txt").read():        # the build decides when the site is visible
         print(json.dumps({"submitted": 0, "reason": "not launched"}))
         return 0
     everything = "--all" in argv or datetime.date.today().weekday() == 0     # every page on Mondays, price pages daily
