@@ -27,6 +27,11 @@
     scored.sort(function (a, b) { return b.s - a.s; });
     var top = scored.length && scored[0].s >= 60 ? scored[0].t : null, d = district(near), place = near.toLowerCase(), area = null;
     ix.areas.forEach(function (a) { if (a.n.toLowerCase() === place || (d && a.d.indexOf(d) > -1)) area = a; });
+    // No depot in that exact place: use the nearest town we do cover.
+    if (!area) {
+      var slug = (d && ix.near && ix.near[d]) || (ix.places && ix.places[place]);
+      if (slug) ix.areas.forEach(function (a) { if (a.s === slug) area = a; });
+    }
     var found = !!(top && area && ix.pairs.indexOf(top.s + "|" + area.s) > -1);
     try {
       var hooks = window.HS || {}, team = localStorage.getItem("hs_team") === "1";
@@ -39,7 +44,7 @@
     var quote = "/request-a-quote/?tool=" + encodeURIComponent(top ? top.n : tool) + "&near=" + encodeURIComponent(near);
     if (near) {
       var note = el("div", null, "note"), p = el("p");
-      p.textContent = area ? "No hire company in " + area.n + " has published a price for this yet. "
+      p.textContent = area ? "No hire company in or near " + area.n + " has published a price for this yet. "
                            : "We haven't listed hire companies near " + near + " yet. ";
       var a = el("a", "Request a quote"); a.href = quote; p.appendChild(a);
       p.appendChild(document.createTextNode(" and we'll pass it to hire companies that cover you."));

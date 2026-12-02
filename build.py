@@ -7,6 +7,7 @@ import datetime
 import hashlib
 import html
 import json
+import math
 import re
 import shutil
 import sys
@@ -22,6 +23,10 @@ GUIDES = json.loads((ROOT / "guides.json").read_text())["guides"]
 TOOLS = {t["slug"]: (c, t) for c in CATALOGUE for t in c["tools"]}
 CATS = {c["slug"]: c for c in CATALOGUE}
 MIN_SUPPLIERS_WHEN_LIVE = 20
+_OUT = json.loads((ROOT / "data" / "outcodes.json").read_text())
+DISTRICTS, PLACES = _OUT["districts"], _OUT["places"]
+NEAR_MILES = 10          # a depot this close to a town is shown on that town's pages
+SEARCH_MILES = 20        # a postcode this close to a town we cover is sent to that town
 NOINDEX = '<meta name="robots" content="noindex">'
 AI_CRAWLERS = ("OAI-SearchBot", "ChatGPT-User", "GPTBot", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended")
 
@@ -46,6 +51,18 @@ def faq(cfg: dict) -> list[tuple[str, str]]:
         ("Can I book online?", booking),
         ("I run a hire company. How do I get listed?", "You may be listed already. Claim your listing to correct the details and add your prices. Listing and showing prices are free."),
     ]
+
+
+def district(postcode) -> str:
+    m = re.match(r"^([A-Z]{1,2}[0-9][A-Z0-9]?) ?[0-9][A-Z]{2}$", str(postcode or "").upper().strip())
+    return m.group(1) if m else ""
+
+
+def miles(a, b) -> float:
+    """Distance between two points on the map, as the crow flies."""
+    (la1, lo1), (la2, lo2) = ((math.radians(x), math.radians(y)) for x, y in (a, b))
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 3958.8 * 2 * math.asin(math.sqrt(h))
 
 
 def e(text) -> str:
@@ -218,6 +235,21 @@ class Site:
         # The site stays hidden from search engines until the switch is on, or enough hire companies are loaded to be worth finding.
         self.companies = len({s["name"].strip().lower() for s in self.suppliers})
         self.cfg = {**cfg, "launched": bool(cfg.get("launched") or self.companies >= int(cfg.get("launch_at_companies") or 10 ** 9))}
+        # Where things are: each depot sits at the centre of its postcode district, each town at the middle of its depots.
+        self.at = {s["slug"]: DISTRICTS[district(s.get("postcode"))] for s in self.suppliers if district(s.get("postcode")) in DISTRICTS}
+        self.centre: dict[str, list[float]] = {}
+        for a in {s["area"] for s in self.suppliers}:
+            pts = [self.at[s["slug"]] for s in self.suppliers if s["area"] == a and s["slug"] in self.at] or [DISTRICTS[d] for d in self.areas[a].get("districts") or [] if d in DISTRICTS]
+            if pts:
+                self.centre[a] = [sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)]
+        # reach[town][depot] = miles, for the town's own depots (0) and those within NEAR_MILES of it
+        self.reach: dict[str, dict[str, float]] = {a: {} for a in {s["area"] for s in self.suppliers}}
+        for s in self.suppliers:
+            self.reach[s["area"]][s["slug"]] = 0.0
+            if s["slug"] in self.at:
+                for a, c in self.centre.items():
+                    if a != s["area"] and (d := miles(c, self.at[s["slug"]])) <= NEAR_MILES:
+                        self.reach[a][s["slug"]] = d
         self.updated = str(data.get("updated") or datetime.date.today().isoformat())[:10]
         hooks = {k: cfg.get(k) for k in ("hit_url", "search_log_url", "out_url") if cfg.get(k)}
         self.hooks = f"<script>window.HS={json.dumps(hooks)}</script>" if hooks else ""
@@ -241,7 +273,8 @@ class Site:
 
     # ---- directory data ----
     def prices_for(self, tool: str, area: str | None = None) -> list[tuple[dict, dict]]:
-        rows = [(s, p) for s in self.suppliers if area in (None, s["area"]) for p in s.get("prices") or []
+        """Prices for a tool: everywhere, or from the depots in a town and close to it."""
+        rows = [(s, p) for s in self.suppliers if area is None or s["slug"] in self.reach.get(area, {}) for p in s.get("prices") or []
                 if p.get("tool") == tool and money(p.get("day"))]
         return sorted(rows, key=lambda r: float(r[1]["day"]))
 
@@ -249,13 +282,17 @@ class Site:
         priced = {s["slug"] for s, _ in self.prices_for(tool, area)}
         return [s for s in self.suppliers if s["area"] == area and cat in (s.get("categories") or []) and s["slug"] not in priced]
 
-    def compare(self, tool: dict, rows: list[tuple[dict, dict]], unpriced: list[dict], heading: str) -> str:
+    def away(self, area: str | None, s: dict) -> str:
+        d = self.reach.get(area or "", {}).get(s["slug"], 0)
+        return f"about {max(1, round(d))} {'mile' if round(d) <= 1 else 'miles'} away" if d else ""
+
+    def compare(self, tool: dict, rows: list[tuple[dict, dict]], unpriced: list[dict], heading: str, area: str | None = None) -> str:
         out = [f'<div class="demo demo-wide"><div class="demo-head"><strong>{e(heading)}</strong></div>',
                '<div class="row row-head" aria-hidden="true"><span>Hire company</span><span>Day</span><span>Weekend</span><span>Week</span><span></span></div>']
         for i, (s, p) in enumerate(rows):
             best = ' <span class="pill pill-good">Lowest day price</span>' if i == 0 and len(rows) > 1 else ""
             checked = f"Checked {nice_date(p.get('checked'))}" if nice_date(p.get("checked")) else ""
-            sub = ", ".join(x for x in (e(p.get("variant")), e(s.get("town")), checked) if x)
+            sub = ", ".join(x for x in (e(p.get("variant")), e(s.get("town")), self.away(area, s), checked) if x)
             cells = "".join(f'<div class="price">{money(p.get(k)) or "&ndash;"}<small>{lab}</small></div>' for k, lab in (("day", "Day"), ("weekend", "Weekend"), ("week", "Week")))
             out.append(f'<div class="row"><div class="name">{e(s["name"])}{best}<small>{sub}</small></div>{cells}'
                        f'<div class="act">{out_link(p.get("url"), s["slug"], "product", "View on their site", "btn") or ""}'
@@ -320,7 +357,8 @@ class Site:
             days = sorted(float(p["day"]) for _, p in rows)
             guide = (f'<p class="lede-2">Day hire for a {e(t["name"].lower())} runs from {money(days[0])} to {money(days[-1])} including VAT, '
                      f'across the {len(rows)} prices we hold. Checked {nice_date(self.updated)}.</p>')
-        priced_areas = sorted({s["area"] for s, _ in rows})
+        selling = {s["slug"] for s, _ in rows}
+        priced_areas = sorted(a for a, depots in self.reach.items() if selling & depots.keys())
         area_links = ""
         if priced_areas:
             links = "".join(f'<a href="{path}{a}/">{e(self.areas[a]["name"])}</a>' for a in priced_areas)
@@ -338,10 +376,11 @@ class Site:
             apath = f"{path}{a}/"
             nav2, ld2 = crumbs(cfg, [("Home", "/"), (c["name"], f'/hire/{c["slug"]}/'), (t["name"], path), (area["name"], apath)])
             local = self.prices_for(t["slug"], a)
-            table = self.compare(t, local, self.unpriced_for(c["slug"], t["slug"], a), f'Hire companies in {area["name"]}')
+            around = any(self.reach[a][s["slug"]] for s, _ in local)
+            table = self.compare(t, local, self.unpriced_for(c["slug"], t["slug"], a), f'Hire companies in {"and around " if around else ""}{area["name"]}', a)
             low = money(local[0][1]["day"])
             self.write(apath, f'{t["name"]} hire in {area["name"]} from {low} a day | Hireswoop',
-                       f'Compare {t["name"].lower()} hire in {area["name"]}: {len(local)} {"price" if len(local) == 1 else "prices"} from local hire companies, from {low} a day including VAT.',
+                       f'Compare {t["name"].lower()} hire in {"and around " if around else ""}{area["name"]}: {len(local)} {"price" if len(local) == 1 else "prices"} from local hire companies, from {low} a day including VAT.',
                        f'<main id="main" class="wrap page">{nav2}<div class="tool-head">{art(t["slug"], 96)}<div><h1>{e(t["name"])} hire in {e(area["name"])}</h1><p class="lede">{e(t["desc"])}</p></div></div>{table}'
                        f'<div class="doc doc-in"><h2>Before you hire</h2><ul>{checks}</ul></div>{cta_box(t["name"])}'
                        f'<p class="more"><a href="/tool-hire/{a}/">All tool hire in {e(area["name"])}</a></p></main>', ld2)
@@ -359,20 +398,22 @@ class Site:
             nav, ld = crumbs(cfg, [("Home", "/"), ("Areas", "/tool-hire/"), (a["name"], path)])
             here = [s for s in self.suppliers if s["area"] == a["slug"]]
             cards = "".join(self.supplier_card(s) for s in sorted(here, key=lambda s: (not s.get("prices"), s["name"])))
-            tools = sorted({p["tool"] for s in here for p in s.get("prices") or [] if p.get("tool") in TOOLS and money(p.get("day"))})
+            close = sorted(((d, s) for s in self.suppliers if (d := self.reach[a["slug"]].get(s["slug"]))), key=lambda x: x[0])
+            nearby = (f'<h2 class="h-sub">Also near {e(a["name"])}</h2><ul class="cards">' + "".join(self.supplier_card(s, self.away(a["slug"], s)) for _, s in close) + "</ul>") if close else ""
+            tools = sorted({p["tool"] for s in here + [s for _, s in close] for p in s.get("prices") or [] if p.get("tool") in TOOLS and money(p.get("day"))})
             chips = "".join(f'<a href="/hire/{TOOLS[t][0]["slug"]}/{t}/{a["slug"]}/">{e(TOOLS[t][1]["name"])}</a>' for t in tools)
             priced = f'<h2 class="h-sub">Compare prices in {e(a["name"])}</h2><div class="chips chips-left">{chips}</div>' if chips else ""
             n = len(here)
             self.write(path, f'Tool hire in {a["name"]}: compare local hire companies | Hireswoop',
                        f'{n} tool hire {"company" if n == 1 else "companies"} in {a["name"]}. Compare prices where published, or request a quote.',
                        f'<main id="main" class="wrap page">{nav}<h1>Tool hire in {e(a["name"])}</h1><p class="lede">{n} hire {"company" if n == 1 else "companies"} listed. '
-                       f'Updated {nice_date(self.updated)}.</p>{search_form(compact=True)}{priced}<h2 class="h-sub">Hire companies in {e(a["name"])}</h2><ul class="cards">{cards}</ul>{cta_box()}</main>', ld)
+                       f'Updated {nice_date(self.updated)}.</p>{search_form(compact=True)}{priced}<h2 class="h-sub">Hire companies in {e(a["name"])}</h2><ul class="cards">{cards}</ul>{nearby}{cta_box()}</main>', ld)
 
-    def supplier_card(self, s: dict) -> str:
+    def supplier_card(self, s: dict, away: str = "") -> str:
         n = len([p for p in s.get("prices") or [] if money(p.get("day"))])
         tag = f'<span class="pill pill-good">{n} {"price" if n == 1 else "prices"}</span>' if n else '<span class="pill">Prices on request</span>'
         cats = ", ".join(CATS[c]["name"] for c in s.get("categories") or [] if c in CATS)
-        return (f'<li><a href="/hire-companies/{s["slug"]}/"><strong>{e(s["name"])}</strong>{tag}<span>{e(s.get("town"))}</span><span>{e(cats)}</span></a></li>')
+        return (f'<li><a href="/hire-companies/{s["slug"]}/"><strong>{e(s["name"])}</strong>{tag}<span>{e(", ".join(x for x in (s.get("town"), away) if x))}</span><span>{e(cats)}</span></a></li>')
 
     def supplier_pages(self) -> None:
         cfg = self.cfg
@@ -458,10 +499,19 @@ class Site:
         else:
             robots = "User-agent: *\nDisallow: /\n"
         (self.out / "robots.txt").write_text(robots)
-        pairs = sorted({f'{t}|{s["area"]}' for s in self.suppliers for t in {p.get("tool") for p in s.get("prices") or [] if money(p.get("day"))} if t in TOOLS})
+        by_slug = {s["slug"]: s for s in self.suppliers}
+        pairs = sorted({f'{p.get("tool")}|{a}' for a, depots in self.reach.items() for d in depots for p in by_slug[d].get("prices") or []
+                        if money(p.get("day")) and p.get("tool") in TOOLS})
+        # Any postcode district close to a town we cover is sent to the nearest one, so a search works where we have no depot in the district itself.
+        near = {}
+        for code, pt in DISTRICTS.items():
+            best = min(((miles(pt, c), a) for a, c in self.centre.items() if abs(pt[0] - c[0]) < 0.4), default=None)
+            if best and best[0] <= SEARCH_MILES:
+                near[code] = best[1]
+        places = {name: near[code] for name, code in PLACES.items() if code in near}
         index = {"tools": [{"n": t["name"], "u": f'/hire/{c["slug"]}/{t["slug"]}/', "s": t["slug"], "k": t.get("also") or []} for c in CATALOGUE for t in c["tools"]],
                  "cats": [{"n": c["name"], "u": f'/hire/{c["slug"]}/'} for c in CATALOGUE],
-                 "areas": [{"n": a["name"], "s": a["slug"], "d": a.get("districts") or []} for a in self.live_areas()], "pairs": pairs}
+                 "areas": [{"n": a["name"], "s": a["slug"], "d": a.get("districts") or []} for a in self.live_areas()], "pairs": pairs, "near": near, "places": places}
         (self.out / "search.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")))
         priced = sum(1 for s in self.suppliers if any(money(p.get("day")) for p in s.get("prices") or []))
         counts = (f"- Hire companies listed on {nice_date(self.updated)}: {len(self.suppliers):,} across {len(self.live_areas()):,} areas; {priced:,} publish prices\n"
