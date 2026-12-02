@@ -63,6 +63,17 @@ def test_untrusted_text_is_escaped_and_bad_links_dropped(tmp_path):
     assert "not-a-tool" not in read(out, "/hire-companies/sample-hire-four/")
 
 
+def test_links_through_to_the_company_are_tagged_and_countable(tmp_path):
+    _, out = make(tmp_path, out_url="https://example.test/out")
+    page = read(out, "/hire/diggers-and-excavators/mini-digger/tonbridge/")
+    assert 'href="https://example.co.uk/hire/mini-digger?size=1.5&amp;utm_source=hireswoop&amp;utm_medium=referral" data-out="sample-hire-one" data-kind="product"' in page
+    company = read(out, "/hire-companies/sample-hire-one/")
+    assert 'href="https://example.co.uk?utm_source=hireswoop&amp;utm_medium=referral" data-out="sample-hire-one" data-kind="site"' in company
+    assert 'data-out="sample-hire-one" data-kind="phone"' in company and "Visit Sample Hire One&#x27;s website" in company
+    assert '"out_url": "https://example.test/out"' in company
+    assert "data-out" not in read(out, "/hire-companies/sample-hire-three/")       # its only link was not a plain web address
+
+
 def test_unclaimed_listing_invites_a_claim(tmp_path):
     _, out = make(tmp_path)
     assert "Claim this listing" in read(out, "/hire-companies/sample-hire-two/")
@@ -112,7 +123,7 @@ def test_search_index_and_llms(tmp_path):
 
 
 def test_tracking_hooks_only_when_configured(tmp_path):
-    _, out = make(tmp_path, hit_url="", search_log_url="")
+    _, out = make(tmp_path, hit_url="", search_log_url="", out_url="")
     assert "window.HS" not in read(out, "/")
     _, out = make(tmp_path, hit_url="https://example.test/hit", search_log_url="https://example.test/log")
     assert '"hit_url": "https://example.test/hit"' in read(out, "/")

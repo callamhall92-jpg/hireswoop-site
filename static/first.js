@@ -15,6 +15,13 @@
         document.body.appendChild(n);
       }
     } catch (e) {}
+    // Count clicks through to a hire company: which company, and whether it was their site, a product page or their phone number.
+    if (hooks.out_url && !team && navigator.sendBeacon) {
+      document.addEventListener("click", function (ev) {
+        var a = ev.target.closest && ev.target.closest("a[data-out]");
+        if (a) navigator.sendBeacon(hooks.out_url, JSON.stringify({ s: a.getAttribute("data-out"), k: a.getAttribute("data-kind") || "site" }));
+      });
+    }
     if (sessionStorage.getItem("hs_from")) return;
     try { var h = new URL(document.referrer).hostname; if (h && h.replace(/^www\./, "") !== location.hostname.replace(/^www\./, "")) ref = h; } catch (e) {}
     var utm = [q.get("utm_source"), q.get("utm_medium"), q.get("utm_campaign")].filter(Boolean).join(" / ");
