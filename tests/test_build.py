@@ -171,3 +171,18 @@ def test_site_becomes_visible_once_enough_companies_are_loaded(tmp_path):
     two_branches = {**SAMPLE, "suppliers": [{**SAMPLE["suppliers"][0], "slug": f"co-{i}", "name": "One Company"} for i in range(100)]}
     _, out = make(tmp_path / "c", data=two_branches, launched=False, launch_at_companies=100)
     assert "Disallow: /" in (out / "robots.txt").read_text()                # 100 branches of one company is still one company
+
+
+def test_a_depot_in_the_next_town_shows_on_this_towns_pages_with_its_distance(tmp_path):
+    far = {"slug": "far-hire-leeds", "name": "Far Hire", "area": "leeds", "town": "Leeds", "postcode": "LS1 1AA", "prices": [{"tool": "wood-chipper", "day": 90}]}
+    close = {"slug": "close-hire-sevenoaks", "name": "Close Hire", "area": "sevenoaks", "town": "Sevenoaks", "postcode": "TN13 1AA", "prices": [{"tool": "wood-chipper", "day": 80}]}
+    data = {**SAMPLE, "areas": SAMPLE["areas"] + [{"slug": "leeds", "name": "Leeds", "districts": ["LS1"]}, {"slug": "sevenoaks", "name": "Sevenoaks", "districts": ["TN13"]}],
+            "suppliers": SAMPLE["suppliers"] + [far, close]}
+    site, out = make(tmp_path, data=data)
+    page = read(out, "/hire/garden-and-landscaping/wood-chipper/tonbridge/")
+    assert "Close Hire" in page and "miles away" in page and "in and around Tonbridge" in page and "Far Hire" not in page
+    area = read(out, "/tool-hire/tonbridge/")
+    assert "Also near Tonbridge" in area and "Close Hire" in area and "Far Hire" not in area
+    index = json.loads((out / "search.json").read_text())
+    assert "wood-chipper|tonbridge" in index["pairs"] and index["near"]["TN12"] in ("tonbridge", "sevenoaks") and "BT1" not in index["near"]
+    assert build.miles([51.19, 0.277], [51.276, 0.185]) < 8
