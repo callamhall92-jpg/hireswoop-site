@@ -3,11 +3,11 @@
   "contact_email": "hello@hireswoop.co.uk",
   "launched": false,
   "booking_open": false,
-  "data_url": "",
+  "data_url": "https://bbfkwgfmblxaneudyzfr.supabase.co/functions/v1/site-data",
   "claim_url": "",
   "quote_url": "",
-  "search_log_url": "",
-  "hit_url": "",
+  "search_log_url": "https://bbfkwgfmblxaneudyzfr.supabase.co/functions/v1/count?k=search",
+  "hit_url": "https://bbfkwgfmblxaneudyzfr.supabase.co/functions/v1/count?k=hit",
   "analytics_token": "",
   "indexnow_key": "3242540306a279d3802f2bf3fc05797d"
 }
