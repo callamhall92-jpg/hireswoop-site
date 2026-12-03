@@ -104,6 +104,26 @@
       "3t dumper",
       "swivel dumper"
      ]
+    },
+    {
+     "slug": "six-tonne-dumper",
+     "name": "6 tonne dumper",
+     "desc": "A site dumper carrying six tonnes, with a forward or swivel skip, for larger groundworks.",
+     "also": [
+      "6 ton dumper",
+      "6t dumper",
+      "six ton swivel dumper"
+     ]
+    },
+    {
+     "slug": "nine-tonne-dumper",
+     "name": "9 tonne dumper",
+     "desc": "A large site dumper carrying nine tonnes, used on bulk earthmoving jobs.",
+     "also": [
+      "9 ton dumper",
+      "9t dumper",
+      "nine ton swivel dumper"
+     ]
     }
    ]
   },
@@ -142,7 +162,9 @@
      "desc": "A walk-behind twin-drum roller for paths, drives and patch repairs.",
      "also": [
       "walk-behind roller",
-      "twin drum roller"
+      "twin drum roller",
+      "bomag roller",
+      "single drum roller"
      ]
     },
     {
@@ -211,6 +233,37 @@
       "concrete grinder",
       "floor scabbler"
      ]
+    },
+    {
+     "slug": "bull-float",
+     "name": "Bull float",
+     "desc": "A wide, long-handled float for levelling freshly poured concrete from the edge of the slab.",
+     "also": [
+      "easi-float",
+      "easy float",
+      "concrete float"
+     ]
+    },
+    {
+     "slug": "floor-planer",
+     "name": "Floor planer",
+     "desc": "A machine with rotating cutters that removes or keys the surface of a concrete floor.",
+     "also": [
+      "concrete planer",
+      "scabbler",
+      "floor scabbler",
+      "surface planer"
+     ]
+    },
+    {
+     "slug": "needle-scaler",
+     "name": "Needle scaler",
+     "desc": "A gun with vibrating steel needles for removing rust, scale and old concrete from metal.",
+     "also": [
+      "needle gun",
+      "needle scaler gun",
+      "electric needle gun"
+     ]
     }
    ]
   },
@@ -232,7 +285,8 @@
       "kango",
       "concrete breaker",
       "jackhammer",
-      "road breaker"
+      "road breaker",
+      "electric breaker"
      ]
     },
     {
@@ -259,7 +313,8 @@
      "desc": "A diamond drill that cuts clean round holes through walls for pipes and flues.",
      "also": [
       "diamond core drill",
-      "diamond drill"
+      "diamond drill",
+      "diamond core cutter"
      ]
     },
     {
@@ -269,6 +324,34 @@
      "also": [
       "mag drill",
       "rotabroach"
+     ]
+    },
+    {
+     "slug": "hydraulic-breaker",
+     "name": "Hydraulic breaker",
+     "desc": "A heavy road breaker driven by a separate hydraulic power pack, for breaking thick concrete.",
+     "also": [
+      "hydraulic breaker and power pack",
+      "hydraulic road breaker"
+     ]
+    },
+    {
+     "slug": "angle-drill",
+     "name": "Angle drill",
+     "desc": "A drill with the chuck set at a right angle, for drilling between joists and in tight spaces.",
+     "also": [
+      "right angle drill",
+      "joist drill"
+     ]
+    },
+    {
+     "slug": "cordless-drill",
+     "name": "Cordless drill",
+     "desc": "A battery combi drill for drilling and screwdriving where there is no power to hand.",
+     "also": [
+      "combi drill",
+      "battery drill",
+      "cordless combi drill"
      ]
     }
    ]
@@ -300,7 +383,8 @@
      "desc": "A wet saw with a sliding bed for clean cuts in tiles and porcelain.",
      "also": [
       "wet tile cutter",
-      "tile cutter"
+      "tile cutter",
+      "wet tile saw"
      ]
     },
     {
@@ -327,6 +411,94 @@
      "desc": "A twin-blade cutter that makes channels in walls for cables and pipes.",
      "also": [
       "chasing machine"
+     ]
+    },
+    {
+     "slug": "angle-grinder",
+     "name": "Angle grinder",
+     "desc": "A hand-held grinder for cutting and grinding metal, stone and tile, in 4.5, 5 and 9 inch sizes.",
+     "also": [
+      "grinder",
+      "9 inch grinder",
+      "4.5 inch grinder",
+      "115mm grinder",
+      "230mm grinder"
+     ]
+    },
+    {
+     "slug": "chop-saw",
+     "name": "Chop saw",
+     "desc": "A bench-mounted abrasive saw for cutting steel bar, tube and section to length.",
+     "also": [
+      "chop off saw",
+      "metal cut off saw",
+      "abrasive chop saw"
+     ]
+    },
+    {
+     "slug": "masonry-bench-saw",
+     "name": "Masonry bench saw",
+     "desc": "A table saw with a diamond blade for cutting bricks, blocks and paving slabs accurately.",
+     "also": [
+      "brick saw",
+      "clipper saw",
+      "paver saw",
+      "pavior saw",
+      "block saw"
+     ]
+    },
+    {
+     "slug": "tile-cutter",
+     "name": "Tile cutter",
+     "desc": "A manual score-and-snap cutter for straight cuts in ceramic and porcelain tiles.",
+     "also": [
+      "manual tile cutter",
+      "rubi tile cutter",
+      "tile cutting machine"
+     ]
+    },
+    {
+     "slug": "die-grinder",
+     "name": "Die grinder",
+     "desc": "A slim straight grinder for precise grinding and deburring in awkward spots.",
+     "also": [
+      "straight grinder"
+     ]
+    },
+    {
+     "slug": "metal-nibbler",
+     "name": "Metal nibbler",
+     "desc": "A power tool that punches its way through sheet metal without bending it.",
+     "also": [
+      "nibbler",
+      "sheet metal nibbler"
+     ]
+    },
+    {
+     "slug": "metal-shear",
+     "name": "Metal shear",
+     "desc": "Powered shears for making long straight or curved cuts in sheet metal.",
+     "also": [
+      "sheet metal shear",
+      "electric shears"
+     ]
+    },
+    {
+     "slug": "bolt-croppers",
+     "name": "Bolt croppers",
+     "desc": "Long-handled cutters for bolts, chain, mesh and reinforcing bar.",
+     "also": [
+      "bolt cutters",
+      "rebar cutters"
+     ]
+    },
+    {
+     "slug": "reciprocating-saw",
+     "name": "Reciprocating saw",
+     "desc": "A straight-bladed saw for rough cuts in timber, metal and plastic during strip-out work.",
+     "also": [
+      "sabre saw",
+      "recip saw"
      ]
     }
    ]
@@ -384,6 +556,59 @@
      "also": [
       "staircase tower",
       "stairwell scaffold"
+     ]
+    },
+    {
+     "slug": "step-ladder",
+     "name": "Step ladder",
+     "desc": "A free-standing folding ladder, in aluminium or in fibreglass for work near electrics.",
+     "also": [
+      "steps",
+      "grp step ladder",
+      "fibreglass step ladder",
+      "swingback steps"
+     ]
+    },
+    {
+     "slug": "combination-ladder",
+     "name": "Combination ladder",
+     "desc": "A ladder that converts between steps, an extension ladder and a stairwell ladder.",
+     "also": [
+      "combi ladder",
+      "three way ladder",
+      "multi purpose ladder"
+     ]
+    },
+    {
+     "slug": "scaffold-boards",
+     "name": "Scaffold boards and staging",
+     "desc": "Boards and lightweight staging for spanning between trestles, towers or steps.",
+     "also": [
+      "scaffold board",
+      "staging board",
+      "youngman board",
+      "lightweight staging"
+     ]
+    },
+    {
+     "slug": "safety-harness",
+     "name": "Safety harness",
+     "desc": "A full body harness and lanyard for working at height from a platform or cherry picker.",
+     "also": [
+      "harness and lanyard",
+      "fall arrest harness",
+      "restraint lanyard"
+     ]
+    },
+    {
+     "slug": "ladder-stabiliser",
+     "name": "Ladder stabiliser",
+     "desc": "A stand-off, leveller or foot device that makes a leaning ladder safer to use.",
+     "also": [
+      "ladder stand off",
+      "ladder safety device",
+      "ladder stopper",
+      "ladder leveller"
      ]
     }
    ]
@@ -513,6 +738,132 @@
      "also": [
       "wood splitter"
      ]
+    },
+    {
+     "slug": "flail-mower",
+     "name": "Flail mower",
+     "desc": "A heavy-duty mower for brambles, scrub and long rough grass that a lawn mower cannot handle.",
+     "also": [
+      "rough cut mower",
+      "scrub cutter",
+      "flail"
+     ]
+    },
+    {
+     "slug": "pole-saw",
+     "name": "Pole saw",
+     "desc": "A small chainsaw on a telescopic pole for pruning high branches from the ground.",
+     "also": [
+      "pole pruner",
+      "telescopic chainsaw",
+      "long reach pruner"
+     ]
+    },
+    {
+     "slug": "chainsaw",
+     "name": "Chainsaw",
+     "desc": "A petrol or battery saw for felling small trees and cutting logs. Suppliers may ask for proof of training.",
+     "also": [
+      "chain saw",
+      "petrol chainsaw"
+     ]
+    },
+    {
+     "slug": "brush-cutter",
+     "name": "Brush cutter",
+     "desc": "A heavy-duty strimmer with a metal blade or nylon head for clearing overgrown ground.",
+     "also": [
+      "strimmer",
+      "brushcutter",
+      "grass trimmer"
+     ]
+    },
+    {
+     "slug": "lawn-mower",
+     "name": "Lawn mower",
+     "desc": "A petrol mower for cutting domestic and larger lawns.",
+     "also": [
+      "lawnmower",
+      "petrol mower",
+      "rotary mower"
+     ]
+    },
+    {
+     "slug": "lawn-aerator",
+     "name": "Lawn aerator",
+     "desc": "A manual or powered machine that spikes or cores a lawn to relieve compaction.",
+     "also": [
+      "aerator",
+      "hollow tine aerator",
+      "lawn spiker"
+     ]
+    },
+    {
+     "slug": "lawn-spreader",
+     "name": "Lawn spreader",
+     "desc": "A wheeled hopper that spreads grass seed, fertiliser or top dressing evenly.",
+     "also": [
+      "seed spreader",
+      "fertiliser spreader"
+     ]
+    },
+    {
+     "slug": "garden-roller",
+     "name": "Garden roller",
+     "desc": "A hand-pulled, water-filled roller for firming new turf and seeded ground.",
+     "also": [
+      "lawn roller",
+      "turf roller"
+     ]
+    },
+    {
+     "slug": "leaf-blower",
+     "name": "Leaf blower",
+     "desc": "A hand-held or backpack blower for clearing leaves and cuttings.",
+     "also": [
+      "blower",
+      "blower vac"
+     ]
+    },
+    {
+     "slug": "post-rammer",
+     "name": "Post rammer",
+     "desc": "A manual or petrol driver that knocks fence posts into the ground.",
+     "also": [
+      "post driver",
+      "post knocker",
+      "petrol post driver"
+     ]
+    },
+    {
+     "slug": "post-hole-digger",
+     "name": "Post hole digger",
+     "desc": "A two-handled manual digger for lifting soil out of narrow fence post holes.",
+     "also": [
+      "shuv holer",
+      "shuvholer",
+      "post hole spade"
+     ]
+    },
+    {
+     "slug": "knapsack-sprayer",
+     "name": "Knapsack sprayer",
+     "desc": "A backpack sprayer for weedkiller, wood treatment and other liquids.",
+     "also": [
+      "back pack sprayer",
+      "backpack sprayer",
+      "wood treatment lance"
+     ]
+    },
+    {
+     "slug": "power-brush",
+     "name": "Power brush",
+     "desc": "A powered rotating brush for sweeping paths and lifting the pile of artificial grass.",
+     "also": [
+      "artificial grass sweeper",
+      "power sweeper",
+      "bristle brush"
+     ]
     }
    ]
   },
@@ -607,7 +958,9 @@
      "desc": "A wet and dry vacuum, or a dust-class vacuum for building work.",
      "also": [
       "wet and dry vac",
-      "m class vacuum"
+      "m class vacuum",
+      "vacuum cleaner",
+      "dry pick up vacuum"
      ]
     },
     {
@@ -624,6 +977,35 @@
      "desc": "A high-pressure water jet for clearing blocked drains.",
      "also": [
       "drain jetting machine"
+     ]
+    },
+    {
+     "slug": "surface-cleaner",
+     "name": "Rotary surface cleaner",
+     "desc": "A pressure washer attachment that cleans patios and driveways evenly without stripes.",
+     "also": [
+      "patio cleaner",
+      "flat surface cleaner",
+      "rotating surface cleaner"
+     ]
+    },
+    {
+     "slug": "backpack-vacuum",
+     "name": "Backpack vacuum",
+     "desc": "A vacuum worn on the back for cleaning stairs, seating rows and tight spaces.",
+     "also": [
+      "back pack vacuum cleaner"
+     ]
+    },
+    {
+     "slug": "dust-extractor",
+     "name": "Dust extractor",
+     "desc": "An M or H class extraction unit that connects to power tools to capture fine dust.",
+     "also": [
+      "h class vacuum",
+      "m class extractor",
+      "dust extraction unit",
+      "hepa vacuum"
      ]
     }
    ]
@@ -680,6 +1062,26 @@
      "also": [
       "air con unit",
       "portable air con"
+     ]
+    },
+    {
+     "slug": "cooling-fan",
+     "name": "Cooling fan",
+     "desc": "A large portable fan for moving air through hot workshops, events and sites.",
+     "also": [
+      "industrial fan",
+      "drum fan",
+      "portable fan"
+     ]
+    },
+    {
+     "slug": "fume-extractor",
+     "name": "Fume extractor",
+     "desc": "A fan and ducting that pulls fumes and dust out of confined working areas.",
+     "also": [
+      "extraction fan",
+      "ventilation fan",
+      "fume extraction fan"
      ]
     }
    ]
@@ -758,7 +1160,10 @@
      "also": [
       "work light",
       "plasterers light",
-      "tripod light"
+      "tripod light",
+      "floodlight",
+      "uplight",
+      "floor light"
      ]
     },
     {
@@ -767,7 +1172,8 @@
      "desc": "A towable mast with floodlights for sites, events and car parks.",
      "also": [
       "tower light",
-      "vt1"
+      "vt1",
+      "trailer floodlight"
      ]
     },
     {
@@ -830,6 +1236,16 @@
      "desc": "A pump that copes with muddy or silty water.",
      "also": [
       "sludge pump"
+     ]
+    },
+    {
+     "slug": "pump-hose",
+     "name": "Pump hose",
+     "desc": "Lay-flat delivery hose and suction hose, in the common pump sizes.",
+     "also": [
+      "delivery hose",
+      "layflat hose",
+      "suction hose"
      ]
     }
    ]
@@ -894,6 +1310,74 @@
      "also": [
       "stair climber"
      ]
+    },
+    {
+     "slug": "toe-jack",
+     "name": "Toe jack",
+     "desc": "A low-profile hydraulic jack that lifts machinery from just above floor level.",
+     "also": [
+      "machine jack",
+      "hydraulic toe jack"
+     ]
+    },
+    {
+     "slug": "trolley-jack",
+     "name": "Trolley jack",
+     "desc": "A wheeled hydraulic jack for lifting vehicles and plant.",
+     "also": [
+      "floor jack",
+      "garage jack"
+     ]
+    },
+    {
+     "slug": "machine-skates",
+     "name": "Machine skates",
+     "desc": "Load-bearing rollers placed under heavy machinery to move it across a floor.",
+     "also": [
+      "machinery skates",
+      "load skates",
+      "moving skates"
+     ]
+    },
+    {
+     "slug": "sack-barrow",
+     "name": "Sack barrow",
+     "desc": "A two-wheeled hand truck for moving boxes, sacks and appliances.",
+     "also": [
+      "sack truck",
+      "hand truck"
+     ]
+    },
+    {
+     "slug": "suction-lifter",
+     "name": "Suction lifter",
+     "desc": "Hand or battery vacuum lifters for carrying glass, tiles and paving slabs.",
+     "also": [
+      "glass lifter",
+      "grabo",
+      "vacuum lifter",
+      "slab lifter"
+     ]
+    },
+    {
+     "slug": "kerb-lifter",
+     "name": "Kerb and paving lifter",
+     "desc": "Clamps and handles for lifting kerb stones and pulling up block paving.",
+     "also": [
+      "kerb stone lifter",
+      "paving block extractor",
+      "block paving lifter"
+     ]
+    },
+    {
+     "slug": "loading-ramps",
+     "name": "Loading ramps",
+     "desc": "Ramps for getting plant, barrows and mowers into trailers, vans and skips.",
+     "also": [
+      "skip loading ramp",
+      "trailer ramps",
+      "van ramps"
+     ]
     }
    ]
   },
@@ -945,7 +1429,8 @@
      "name": "Pipe threader",
      "desc": "A machine that cuts threads on steel pipe.",
      "also": [
-      "threading machine"
+      "threading machine",
+      "conduit threader"
      ]
     },
     {
@@ -954,6 +1439,88 @@
      "desc": "A pump that cleans sludge out of a central heating system.",
      "also": [
       "power flushing machine"
+     ]
+    },
+    {
+     "slug": "pipe-cutter",
+     "name": "Pipe cutter",
+     "desc": "A wheeled cutter for clean square cuts in steel and copper pipe.",
+     "also": [
+      "steel pipe cutter",
+      "tube cutter"
+     ]
+    },
+    {
+     "slug": "soil-pipe-cutter",
+     "name": "Soil pipe cutter",
+     "desc": "A chain cutter that snaps cast iron and clay soil pipe cleanly.",
+     "also": [
+      "chain link cutter",
+      "cast iron pipe cutter",
+      "clay pipe cutter"
+     ]
+    },
+    {
+     "slug": "pipe-wrench",
+     "name": "Pipe wrench",
+     "desc": "Stillson and chain wrenches for gripping and turning large pipework.",
+     "also": [
+      "stillson",
+      "stilson wrench",
+      "chain wrench"
+     ]
+    },
+    {
+     "slug": "pipe-vice",
+     "name": "Pipe vice",
+     "desc": "A vice on a stand or clamp that holds pipe steady for cutting and threading.",
+     "also": [
+      "pipe vice on stand",
+      "chain vice",
+      "pipe support stand"
+     ]
+    },
+    {
+     "slug": "pressure-tester",
+     "name": "Pressure tester",
+     "desc": "A hand pump and gauge for testing pipework and heating systems for leaks.",
+     "also": [
+      "pipe pressure testing unit",
+      "pressure test pump",
+      "rothenberger test pump"
+     ]
+    },
+    {
+     "slug": "drain-test-kit",
+     "name": "Drain test kit",
+     "desc": "Plugs, inflatable bags and a gauge for air or water testing new drains.",
+     "also": [
+      "drain plug",
+      "drain bag",
+      "drain stopper",
+      "drain testing kit"
+     ]
+    },
+    {
+     "slug": "drain-cleaner",
+     "name": "Drain cleaning machine",
+     "desc": "An electric machine that drives a spring cable through a blocked pipe.",
+     "also": [
+      "drain cleaner",
+      "electric eel",
+      "drain snake",
+      "rotary drain cleaner"
+     ]
+    },
+    {
+     "slug": "duct-rodder",
+     "name": "Duct rodder",
+     "desc": "A reel of stiff fibreglass rod for threading draw cords through ducts and tracing their route.",
+     "also": [
+      "cobra reel",
+      "duct rod",
+      "flexitrace",
+      "cable rodder"
      ]
     }
    ]
@@ -1010,6 +1577,25 @@
       "hot air gun",
       "paint stripper"
      ]
+    },
+    {
+     "slug": "damp-proof-injector",
+     "name": "Damp proof injection machine",
+     "desc": "A pump and lances for injecting damp proofing fluid into walls.",
+     "also": [
+      "dpc injection machine",
+      "damp proofing pump"
+     ]
+    },
+    {
+     "slug": "tyrolean-gun",
+     "name": "Tyrolean gun",
+     "desc": "A hand-cranked applicator that flicks a textured render finish onto walls.",
+     "also": [
+      "tyrolean applicator",
+      "tyrolean machine",
+      "render gun"
+     ]
     }
    ]
   },
@@ -1055,6 +1641,25 @@
      "desc": "A cutter that slices sheet and plate steel with a plasma arc.",
      "also": [
       "plasma"
+     ]
+    },
+    {
+     "slug": "welding-screen",
+     "name": "Welding screen",
+     "desc": "A portable screen that shields passers-by from welding flash.",
+     "also": [
+      "welding curtain",
+      "portable welding screen"
+     ]
+    },
+    {
+     "slug": "gas-torch",
+     "name": "Gas torch",
+     "desc": "A propane torch for roofing felt, heat shrinking and thawing.",
+     "also": [
+      "roofing torch",
+      "propane torch",
+      "blow torch"
      ]
     }
    ]
@@ -1111,7 +1716,30 @@
      "also": [
       "cat scanner",
       "cat and genny",
-      "cable avoidance tool"
+      "cable avoidance tool",
+      "genny",
+      "signal generator",
+      "sonde"
+     ]
+    },
+    {
+     "slug": "cable-ramp",
+     "name": "Cable ramp",
+     "desc": "A rubber cover that protects cables and hoses where people and vehicles cross.",
+     "also": [
+      "cable cover",
+      "cable protector",
+      "hose ramp"
+     ]
+    },
+    {
+     "slug": "road-lamp",
+     "name": "Road lamp",
+     "desc": "A battery warning lamp, flashing or steady, for barriers and roadworks.",
+     "also": [
+      "flashing road lamp",
+      "warning lamp",
+      "hazard lamp"
      ]
     }
    ]
@@ -1164,6 +1792,359 @@
      "desc": "A trailer with ramps and a winch for moving a vehicle.",
      "also": [
       "car trailer"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "woodworking",
+   "name": "Woodworking and joinery",
+   "blurb": "Routers, saws, planers and sanders",
+   "checks": [
+    "Ask whether blades, cutters or sanding sheets are included or charged by use.",
+    "Check the voltage: site tools are often 110v and need a transformer.",
+    "Ask for dust extraction if you are working indoors."
+   ],
+   "tools": [
+    {
+     "slug": "router",
+     "name": "Router",
+     "desc": "A hand-held machine for cutting grooves, rebates and shaped edges in timber and worktops.",
+     "also": [
+      "half inch router",
+      "quarter inch router",
+      "worktop router"
+     ]
+    },
+    {
+     "slug": "laminate-trimmer",
+     "name": "Laminate trimmer",
+     "desc": "A small one-handed router for trimming laminate and edging flush.",
+     "also": [
+      "trim router",
+      "palm router"
+     ]
+    },
+    {
+     "slug": "circular-saw",
+     "name": "Circular saw",
+     "desc": "A hand-held saw for fast straight cuts in sheet material and timber.",
+     "also": [
+      "skil saw",
+      "7 inch circular saw",
+      "9 inch circular saw"
+     ]
+    },
+    {
+     "slug": "mitre-saw",
+     "name": "Mitre saw",
+     "desc": "A bench saw that cuts accurate angles in skirting, architrave and framing timber.",
+     "also": [
+      "chop saw for wood",
+      "compound mitre saw",
+      "sliding mitre saw",
+      "sliding compound mitre saw"
+     ]
+    },
+    {
+     "slug": "jigsaw",
+     "name": "Jigsaw",
+     "desc": "A hand-held saw with a narrow blade for curved and shaped cuts.",
+     "also": [
+      "jig saw"
+     ]
+    },
+    {
+     "slug": "door-trimming-saw",
+     "name": "Door trimming saw",
+     "desc": "A saw that trims the bottom of a door while it is still hanging, after new flooring goes down.",
+     "also": [
+      "door trimmer",
+      "undercut saw"
+     ]
+    },
+    {
+     "slug": "power-planer",
+     "name": "Power planer",
+     "desc": "An electric hand planer for taking down doors and levelling timber quickly.",
+     "also": [
+      "electric planer",
+      "hand planer"
+     ]
+    },
+    {
+     "slug": "biscuit-jointer",
+     "name": "Biscuit jointer",
+     "desc": "A tool that cuts matching slots so boards and worktops can be joined with biscuits.",
+     "also": [
+      "biscuit joint cutter",
+      "biscuit joiner"
+     ]
+    },
+    {
+     "slug": "worktop-jig",
+     "name": "Worktop jig",
+     "desc": "A template that guides a router to cut neat joints in kitchen worktops.",
+     "also": [
+      "post form jig",
+      "kitchen worktop jig",
+      "mason mitre jig"
+     ]
+    },
+    {
+     "slug": "belt-sander",
+     "name": "Belt sander",
+     "desc": "A hand-held sander with a continuous belt for fast removal on flat timber.",
+     "also": [
+      "4 inch belt sander"
+     ]
+    },
+    {
+     "slug": "orbital-sander",
+     "name": "Orbital sander",
+     "desc": "A finishing sander that leaves a smooth surface ready for paint or varnish.",
+     "also": [
+      "palm sander",
+      "finishing sander",
+      "sheet sander"
+     ]
+    },
+    {
+     "slug": "sash-cramp",
+     "name": "Sash cramp",
+     "desc": "A long bar clamp for holding doors, frames and panels together while glue sets.",
+     "also": [
+      "sash clamp",
+      "t-bar cramp",
+      "t bar clamp"
+     ]
+    },
+    {
+     "slug": "floorboard-cramp",
+     "name": "Floorboard cramp",
+     "desc": "A clamp that grips a joist and squeezes floorboards tight before they are fixed.",
+     "also": [
+      "flooring cramp",
+      "floor board clamp"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "fixing-and-fastening",
+   "name": "Fixing and fastening",
+   "blurb": "Nail guns, staplers and impact wrenches",
+   "checks": [
+    "Ask whether nails, staples, gas or cartridges are included or sold separately.",
+    "Check whether the tool needs a compressor and whether that is included.",
+    "Ask what safety equipment is needed; eye protection is standard."
+   ],
+   "tools": [
+    {
+     "slug": "nail-gun",
+     "name": "Nail gun",
+     "desc": "A gas, air or battery nailer for first fix framing or second fix finishing work.",
+     "also": [
+      "paslode",
+      "first fix nailer",
+      "second fix nailer",
+      "brad nailer",
+      "framing nailer"
+     ]
+    },
+    {
+     "slug": "floor-nailer",
+     "name": "Floor nailer",
+     "desc": "A mallet-struck nailer that fixes tongue and groove floorboards through the tongue.",
+     "also": [
+      "portanailer",
+      "floorboard nailer",
+      "secret nailer",
+      "floor stapler"
+     ]
+    },
+    {
+     "slug": "cartridge-fixing-tool",
+     "name": "Cartridge fixing tool",
+     "desc": "A powder-actuated tool that fires fixings into concrete and steel.",
+     "also": [
+      "hilti gun",
+      "cartridge hammer",
+      "nail fixing tool"
+     ]
+    },
+    {
+     "slug": "staple-gun",
+     "name": "Staple gun",
+     "desc": "A hand, electric or air stapler for felt, membrane, fabric and sheet materials.",
+     "also": [
+      "stapler",
+      "air stapler",
+      "hammer tacker"
+     ]
+    },
+    {
+     "slug": "screw-gun",
+     "name": "Screw gun",
+     "desc": "A depth-controlled screwdriver for plasterboard and for self-drilling roofing screws.",
+     "also": [
+      "drywall screwdriver",
+      "tek screwdriver",
+      "tek gun",
+      "collated screw gun"
+     ]
+    },
+    {
+     "slug": "impact-wrench",
+     "name": "Impact wrench",
+     "desc": "An air or electric wrench for undoing and tightening large nuts and bolts.",
+     "also": [
+      "impact gun",
+      "half inch impact wrench",
+      "three quarter inch impact wrench",
+      "rattle gun"
+     ]
+    },
+    {
+     "slug": "rivet-gun",
+     "name": "Rivet gun",
+     "desc": "A tool for setting pop rivets, including lazy tong types for larger sizes.",
+     "also": [
+      "pop riveter",
+      "lazy tong riveter",
+      "riveter"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "surveying-and-measuring",
+   "name": "Surveying and measuring",
+   "blurb": "Site levels, laser levels and measuring wheels",
+   "checks": [
+    "Ask whether the tripod and staff are included in the price.",
+    "Ask when the instrument was last calibrated.",
+    "Check whether batteries or a charger come with it."
+   ],
+   "tools": [
+    {
+     "slug": "site-level",
+     "name": "Optical site level",
+     "desc": "A dumpy level on a tripod with a staff, for setting out levels across a site.",
+     "also": [
+      "dumpy level",
+      "automatic level",
+      "builders level"
+     ]
+    },
+    {
+     "slug": "laser-level",
+     "name": "Laser level",
+     "desc": "A rotating laser on a tripod that lets one person set levels and falls.",
+     "also": [
+      "rotating laser",
+      "exterior laser level",
+      "rotary laser"
+     ]
+    },
+    {
+     "slug": "measuring-wheel",
+     "name": "Measuring wheel",
+     "desc": "A walk-along wheel that measures distance along paths, roads and plots.",
+     "also": [
+      "trundle wheel",
+      "trumeter",
+      "road measurer"
+     ]
+    },
+    {
+     "slug": "line-marker",
+     "name": "Line marker",
+     "desc": "A wheeled applicator for painting straight lines on car parks, pitches and floors.",
+     "also": [
+      "line marking machine",
+      "line marking trolley"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "site-equipment",
+   "name": "Site equipment and props",
+   "blurb": "Props, chutes, site boxes and toilets",
+   "checks": [
+    "Many of these items are priced by the week, so check the minimum hire period.",
+    "Ask what delivery and collection cost, as bulky items rarely fit in a car.",
+    "Check how many you need: props and chute sections are priced each."
+   ],
+   "tools": [
+    {
+     "slug": "site-box",
+     "name": "Site storage box",
+     "desc": "A lockable steel box for keeping tools secure on site overnight.",
+     "also": [
+      "tool vault",
+      "site safe",
+      "tool storage box",
+      "site chest"
+     ]
+    },
+    {
+     "slug": "rubbish-chute",
+     "name": "Rubbish chute",
+     "desc": "Linked plastic sections that carry rubble from a scaffold down into a skip.",
+     "also": [
+      "rubble chute",
+      "debris chute",
+      "hopper chute"
+     ]
+    },
+    {
+     "slug": "chemical-toilet",
+     "name": "Portable toilet",
+     "desc": "A self-contained chemical toilet for sites and events, usually serviced weekly.",
+     "also": [
+      "chemical toilet",
+      "portaloo",
+      "site toilet"
+     ]
+    },
+    {
+     "slug": "bitumen-boiler",
+     "name": "Bitumen boiler",
+     "desc": "A gas-fired boiler that melts bitumen for flat roofing and waterproofing.",
+     "also": [
+      "tar boiler",
+      "bitumen pot"
+     ]
+    },
+    {
+     "slug": "acrow-prop",
+     "name": "Acrow prop",
+     "desc": "An adjustable steel prop that supports floors and lintels during structural work.",
+     "also": [
+      "support prop",
+      "steel prop",
+      "adjustable prop"
+     ]
+    },
+    {
+     "slug": "strongboy",
+     "name": "Strongboy",
+     "desc": "A prop attachment that supports brickwork above an opening while a lintel goes in.",
+     "also": [
+      "strong boy",
+      "strong boy prop head",
+      "masonry support"
+     ]
+    },
+    {
+     "slug": "trench-strut",
+     "name": "Trench strut",
+     "desc": "An adjustable steel strut that holds trench sheets or boards apart.",
+     "also": [
+      "trench prop",
+      "shoring strut"
      ]
     }
    ]
