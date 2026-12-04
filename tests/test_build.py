@@ -203,3 +203,17 @@ def test_exact_positions_delivery_reach_and_one_row_per_company(tmp_path):
     assert "Wide Hire" in page and "delivers here" in page                      # over 10 miles away, inside its delivery distance
     assert page.count("Chain Hire") == 1                                        # the nearer of the chain's two depots only
     assert "Delivers across Kent" in read(out, "/hire-companies/wide-hire-maidstone/")
+
+
+def test_from_and_week_only_prices_follow_day_rates_and_trade_only_is_marked(tmp_path):
+    base = SAMPLE["suppliers"][0]
+    rows = [{**base, "slug": "day-co", "name": "Day Co", "prices": [{"tool": "mini-digger", "day": 120, "week": 300}]},
+            {**base, "slug": "from-co", "name": "From Co", "trade_only": True, "prices": [{"tool": "mini-digger", "from": 40}]},
+            {**base, "slug": "week-co", "name": "Week Co", "prices": [{"tool": "mini-digger", "week": 250}]}]
+    _, out = make(tmp_path, {**SAMPLE, "suppliers": rows})
+    page = read(out, f"/hire/diggers-and-excavators/mini-digger/{base['area']}/")
+    assert page.index("Day Co") < page.index("From Co") < page.index("Week Co")
+    assert "From £40" in page and "Period not stated" in page and "does not say what hire period" in page
+    assert "Lowest day price" not in page and "Trade account needed" in page and "from £120 a day" in page
+    company = read(out, "/hire-companies/from-co/")
+    assert "From £40" in company and "only to customers with a trade account" in company
