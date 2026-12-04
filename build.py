@@ -86,6 +86,31 @@ def out_link(url, slug: str, kind: str, label: str, cls: str = "") -> str:
     return f'<a{" class=" + chr(34) + cls + chr(34) if cls else ""} href="{e(tagged)}" data-out="{e(slug)}" data-kind="{kind}" rel="noopener" target="_blank">{e(label)}</a>'
 
 
+def shown(p: dict) -> bool:
+    """A price we can show: a day rate, a "from" price with no stated period, or a week-only rate."""
+    return bool(money(p.get("day")) or money(p.get("from")) or money(p.get("week")))
+
+
+def order(p: dict) -> tuple:
+    """Day rates first, cheapest first; then "from" prices; then week-only rates. They are not compared with each other."""
+    for rank, key in enumerate(("day", "from", "week")):
+        if money(p.get(key)):
+            return (rank, float(p[key]))
+    return (3, 0.0)
+
+
+def cells(p: dict) -> str:
+    """Day, weekend and week cells. A "from" price with no stated period takes the day column, labelled as such."""
+    if not money(p.get("day")) and money(p.get("from")):
+        first = f'<div class="price">From {money(p["from"])}<small>Period not stated</small></div>'
+    else:
+        first = f'<div class="price">{money(p.get("day")) or "&ndash;"}<small>Day</small></div>'
+    return first + "".join(f'<div class="price">{money(p.get(k)) or "&ndash;"}<small>{lab}</small></div>' for k, lab in (("weekend", "Weekend"), ("week", "Week")))
+
+
+TRADE = '<span class="pill">Trade account needed</span>'
+
+
 def money(value) -> str:
     try:
         n = float(value)
@@ -287,16 +312,16 @@ class Site:
     def prices_for(self, tool: str, area: str | None = None) -> list[tuple[dict, dict]]:
         """Prices for a tool: everywhere, or from the depots in a town and close to it."""
         rows = [(s, p) for s in self.suppliers if area is None or s["slug"] in self.reach.get(area, {}) for p in s.get("prices") or []
-                if p.get("tool") == tool and money(p.get("day"))]
+                if p.get("tool") == tool and shown(p)]
         if area:
             # One row per company in a town: its nearest depot. A chain with six depots nearby is still one choice.
             nearest: dict[str, tuple[dict, dict]] = {}
             for s, p in rows:
                 key = s.get("chain") or s["name"].strip().lower()
-                if key not in nearest or self.reach[area][s["slug"]] < self.reach[area][nearest[key][0]["slug"]]:
+                if key not in nearest or (order(p)[0], self.reach[area][s["slug"]]) < (order(nearest[key][1])[0], self.reach[area][nearest[key][0]["slug"]]):
                     nearest[key] = (s, p)
             rows = list(nearest.values())
-        return sorted(rows, key=lambda r: float(r[1]["day"]))
+        return sorted(rows, key=lambda r: order(r[1]))
 
     def unpriced_for(self, cat: str, tool: str, area: str) -> list[dict]:
         priced = {s["slug"] for s, _ in self.prices_for(tool, area)}
@@ -313,17 +338,20 @@ class Site:
         out = [f'<div class="demo demo-wide"><div class="demo-head"><strong>{e(heading)}</strong></div>',
                '<div class="row row-head" aria-hidden="true"><span>Hire company</span><span>Day</span><span>Weekend</span><span>Week</span><span></span></div>']
         for i, (s, p) in enumerate(rows):
-            best = ' <span class="pill pill-good">Lowest day price</span>' if i == 0 and len(rows) > 1 else ""
+            best = ' <span class="pill pill-good">Lowest day price</span>' if i == 0 and sum(1 for _, q in rows if money(q.get("day"))) > 1 and money(p.get("day")) else ""
+            best += f" {TRADE}" if s.get("trade_only") else ""
             checked = f"Checked {nice_date(p.get('checked'))}" if nice_date(p.get("checked")) else ""
             sub = ", ".join(x for x in (e(p.get("variant")), e(s.get("town")), self.away(area, s), checked) if x)
-            cells = "".join(f'<div class="price">{money(p.get(k)) or "&ndash;"}<small>{lab}</small></div>' for k, lab in (("day", "Day"), ("weekend", "Weekend"), ("week", "Week")))
-            out.append(f'<div class="row"><div class="name">{e(s["name"])}{best}<small>{sub}</small></div>{cells}'
+            out.append(f'<div class="row"><div class="name">{e(s["name"])}{best}<small>{sub}</small></div>{cells(p)}'
                        f'<div class="act">{out_link(p.get("url"), s["slug"], "product", "View on their site", "btn") or ""}'
                        f'<a class="btn btn-light" href="/hire-companies/{s["slug"]}/">Details</a></div></div>')
         for s in unpriced:
             out.append(f'<div class="row"><div class="name">{e(s["name"])}<small>{e(s.get("town"))}</small></div><div class="none">Prices on request</div>'
                        f'<div class="act"><a class="btn" href="/request-a-quote/?tool={e(tool["name"])}">Request a quote</a></div></div>')
-        out.append('<p class="demo-foot">Prices include VAT. Delivery and extras are charged by the hire company; confirm the full price before you commit.</p></div>')
+        foot = "Prices include VAT. Delivery and extras are charged by the hire company; confirm the full price before you commit."
+        if any(not money(p.get("day")) and money(p.get("from")) for _, p in rows):
+            foot += " A \"from\" price is the company's lowest published rate for the tool; it does not say what hire period it covers."
+        out.append(f'<p class="demo-foot">{foot}</p></div>')
         return "".join(out)
 
     # ---- pages ----
@@ -376,8 +404,8 @@ class Site:
         nav, ld = crumbs(cfg, [("Home", "/"), ("Browse tools", "/hire/"), (c["name"], f'/hire/{c["slug"]}/'), (t["name"], path)])
         rows = self.prices_for(t["slug"])
         guide = ""
-        if len(rows) >= 3:
-            days = sorted(float(p["day"]) for _, p in rows)
+        if sum(1 for _, p in rows if money(p.get("day"))) >= 3:
+            days = sorted(float(p["day"]) for _, p in rows if money(p.get("day")))
             guide = (f'<p class="lede-2">Day hire for a {e(t["name"].lower())} runs from {money(days[0])} to {money(days[-1])} including VAT, '
                      f'across the {len(rows)} prices we hold. Checked {nice_date(self.updated)}.</p>')
         selling = {s["slug"] for s, _ in rows}
@@ -401,9 +429,11 @@ class Site:
             local = self.prices_for(t["slug"], a)
             around = any(self.reach[a][s["slug"]] for s, _ in local)
             table = self.compare(t, local, self.unpriced_for(c["slug"], t["slug"], a), f'Hire companies in {"and around " if around else ""}{area["name"]}', a)
-            low = money(local[0][1]["day"])
-            self.write(apath, f'{t["name"]} hire in {area["name"]} from {low} a day | Hireswoop',
-                       f'Compare {t["name"].lower()} hire in {"and around " if around else ""}{area["name"]}: {len(local)} {"price" if len(local) == 1 else "prices"} from local hire companies, from {low} a day including VAT.',
+            low = money(local[0][1].get("day"))
+            title = f'{t["name"]} hire in {area["name"]} from {low} a day | Hireswoop' if low else f'{t["name"]} hire in {area["name"]}: compare prices | Hireswoop'
+            self.write(apath, title,
+                       f'Compare {t["name"].lower()} hire in {"and around " if around else ""}{area["name"]}: {len(local)} {"price" if len(local) == 1 else "prices"} from local hire companies'
+                       + (f', from {low} a day including VAT.' if low else '.'),
                        f'<main id="main" class="wrap page">{nav2}<div class="tool-head">{art(t["slug"], 96)}<div><h1>{e(t["name"])} hire in {e(area["name"])}</h1><p class="lede">{e(t["desc"])}</p></div></div>{table}'
                        f'<div class="doc doc-in"><h2>Before you hire</h2><ul>{checks}</ul></div>{cta_box(t["name"])}'
                        f'<p class="more"><a href="/tool-hire/{a}/">All tool hire in {e(area["name"])}</a></p></main>', ld2)
@@ -423,7 +453,7 @@ class Site:
             cards = "".join(self.supplier_card(s) for s in sorted(here, key=lambda s: (not s.get("prices"), s["name"])))
             close = sorted(((d, s) for s in self.suppliers if (d := self.reach[a["slug"]].get(s["slug"]))), key=lambda x: x[0])
             nearby = (f'<h2 class="h-sub">Also near {e(a["name"])}</h2><ul class="cards">' + "".join(self.supplier_card(s, self.away(a["slug"], s)) for _, s in close) + "</ul>") if close else ""
-            tools = sorted({p["tool"] for s in here + [s for _, s in close] for p in s.get("prices") or [] if p.get("tool") in TOOLS and money(p.get("day"))})
+            tools = sorted({p["tool"] for s in here + [s for _, s in close] for p in s.get("prices") or [] if p.get("tool") in TOOLS and shown(p)})
             chips = "".join(f'<a href="/hire/{TOOLS[t][0]["slug"]}/{t}/{a["slug"]}/">{e(TOOLS[t][1]["name"])}</a>' for t in tools)
             priced = f'<h2 class="h-sub">Compare prices in {e(a["name"])}</h2><div class="chips chips-left">{chips}</div>' if chips else ""
             n = len(here)
@@ -433,9 +463,10 @@ class Site:
                        f'Updated {nice_date(self.updated)}.</p>{search_form(compact=True)}{priced}<h2 class="h-sub">Hire companies in {e(a["name"])}</h2><ul class="cards">{cards}</ul>{nearby}{cta_box()}</main>', ld)
 
     def supplier_card(self, s: dict, away: str = "") -> str:
-        n = len([p for p in s.get("prices") or [] if money(p.get("day"))])
+        n = len([p for p in s.get("prices") or [] if shown(p)])
         tag = f'<span class="pill pill-good">{n} {"price" if n == 1 else "prices"}</span>' if n else '<span class="pill">Prices on request</span>'
         cats = ", ".join(CATS[c]["name"] for c in s.get("categories") or [] if c in CATS)
+        tag += TRADE if s.get("trade_only") else ""
         return (f'<li><a href="/hire-companies/{s["slug"]}/"><strong>{e(s["name"])}</strong>{tag}<span>{e(", ".join(x for x in (s.get("town"), away) if x))}</span><span>{e(cats)}</span></a></li>')
 
     def supplier_pages(self) -> None:
@@ -453,10 +484,10 @@ class Site:
                 e(s.get("delivery_note") or (f"Delivers within {self.delivers(s)} miles" if self.delivers(s) else ""))) if x)
             rows = ""
             for p in sorted(s.get("prices") or [], key=lambda p: str(p.get("tool"))):
-                if p.get("tool") in TOOLS and money(p.get("day")):
+                if p.get("tool") in TOOLS and shown(p):
                     c, t = TOOLS[p["tool"]]
                     rows += (f'<div class="row"><div class="name"><a href="/hire/{c["slug"]}/{t["slug"]}/">{e(t["name"])}</a><small>{e(p["variant"]) + ", " if p.get("variant") else ""}Checked {nice_date(p.get("checked")) or nice_date(self.updated)}</small></div>'
-                             + "".join(f'<div class="price">{money(p.get(k)) or "&ndash;"}<small>{lab}</small></div>' for k, lab in (("day", "Day"), ("weekend", "Weekend"), ("week", "Week")))
+                             + cells(p)
                              + f'<div class="act">{out_link(p.get("url"), s["slug"], "product", "View on their site", "btn btn-light")}</div></div>')
             prices = (f'<div class="demo demo-wide"><div class="demo-head"><strong>Prices</strong></div><div class="row row-head" aria-hidden="true"><span>Tool</span><span>Day</span><span>Weekend</span><span>Week</span><span></span></div>'
                       f'{rows}<p class="demo-foot">Prices include VAT. Confirm the full price, including delivery, with the hire company.</p></div>' if rows
@@ -468,7 +499,9 @@ class Site:
                    "address": {"@type": "PostalAddress", "addressLocality": s.get("town") or a["name"], "postalCode": s.get("postcode") or "", "addressCountry": "GB"}}
             self.write(path, f'{s["name"]}, tool hire in {a["name"]} | Hireswoop',
                        f'{s["name"]} in {a["name"]}: what they hire out, contact details and prices where published.',
-                       f'<main id="main" class="wrap page">{nav}<h1>{e(s["name"])}</h1>{claimed}<ul class="facts">{facts}</ul>'
+                       f'<main id="main" class="wrap page">{nav}<h1>{e(s["name"])}</h1>{claimed}'
+                       + ('<p class="fine">This company hires only to customers with a trade account.</p>' if s.get("trade_only") else "")
+                       + f'<ul class="facts">{facts}</ul>'
                        f'{(chr(60) + "p class=" + chr(34) + "more" + chr(34) + chr(62) + out_link(web, s["slug"], "site", "Visit " + s["name"] + chr(39) + "s website", "btn") + "</p>") if web else ""}'
                        f'{prices}<h2 class="h-sub">What they hire out</h2><div class="chips chips-left">{cats}</div>{cta_box()}</main>', ld + json_ld(biz))
 
@@ -525,7 +558,7 @@ class Site:
         (self.out / "robots.txt").write_text(robots)
         by_slug = {s["slug"]: s for s in self.suppliers}
         pairs = sorted({f'{p.get("tool")}|{a}' for a, depots in self.reach.items() for d in depots for p in by_slug[d].get("prices") or []
-                        if money(p.get("day")) and p.get("tool") in TOOLS})
+                        if shown(p) and p.get("tool") in TOOLS})
         # Any postcode district close to a town we cover is sent to the nearest one, so a search works where we have no depot in the district itself.
         near = {}
         for code, pt in DISTRICTS.items():
@@ -537,7 +570,7 @@ class Site:
                  "cats": [{"n": c["name"], "u": f'/hire/{c["slug"]}/'} for c in CATALOGUE],
                  "areas": [{"n": a["name"], "s": a["slug"], "d": a.get("districts") or []} for a in self.live_areas()], "pairs": pairs, "near": near, "places": places}
         (self.out / "search.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")))
-        priced = sum(1 for s in self.suppliers if any(money(p.get("day")) for p in s.get("prices") or []))
+        priced = sum(1 for s in self.suppliers if any(shown(p) for p in s.get("prices") or []))
         counts = (f"- Hire companies listed on {nice_date(self.updated)}: {len(self.suppliers):,} across {len(self.live_areas()):,} areas; {priced:,} publish prices\n"
                   if self.suppliers else "")
         (self.out / "llms.txt").write_text(
