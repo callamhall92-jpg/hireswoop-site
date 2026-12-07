@@ -55,7 +55,7 @@ def faq(cfg: dict) -> list[tuple[str, str]]:
 
 
 def district(postcode) -> str:
-    m = re.match(r"^([A-Z]{1,2}[0-9][A-Z0-9]?) ?[0-9][A-Z]{2}$", str(postcode or "").upper().strip())
+    m = re.match(r"^([A-Z]{1,2}[0-9][A-Z0-9]?)( ?[0-9][A-Z]{2})?$", str(postcode or "").upper().strip())      # a company with no published depot address is held by district alone
     return m.group(1) if m else ""
 
 
