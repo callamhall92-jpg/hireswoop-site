@@ -230,3 +230,14 @@ def test_prices_with_vat_not_stated_are_shown_last_and_labelled(tmp_path):
     assert "VAT not stated" in page and "listed last" in page and "from £120 a day" in page
     assert page.index("Lowest day price") < page.index("Other Co")
     assert "does not say whether its prices include VAT" in read(out, "/hire-companies/unsaid-co/")
+
+
+def test_a_company_placed_by_its_town_district_is_found_nearby(tmp_path):
+    base = SAMPLE["suppliers"][0]
+    full = base["postcode"]
+    rows = [{**base, "slug": "town-co", "name": "Town Co", "postcode": build.district(full), "address": None, "lat": None, "lng": None,
+             "delivery_note": "Delivery only, no trade counter", "prices": [{"tool": "mini-digger", "day": 99}]}]
+    _, out = make(tmp_path, {**SAMPLE, "suppliers": rows})
+    page = read(out, f"/hire/diggers-and-excavators/mini-digger/{base['area']}/")
+    assert "Town Co" in page and "£99" in page
+    assert "Delivery only, no trade counter" in read(out, "/hire-companies/town-co/")
