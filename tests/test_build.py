@@ -217,3 +217,16 @@ def test_from_and_week_only_prices_follow_day_rates_and_trade_only_is_marked(tmp
     assert "Lowest day price" not in page and "Trade account needed" in page and "from £120 a day" in page
     company = read(out, "/hire-companies/from-co/")
     assert "From £40" in company and "only to customers with a trade account" in company
+
+
+def test_prices_with_vat_not_stated_are_shown_last_and_labelled(tmp_path):
+    base = SAMPLE["suppliers"][0]
+    rows = [{**base, "slug": "known-co", "name": "Known Co", "prices": [{"tool": "mini-digger", "day": 120}]},
+            {**base, "slug": "other-co", "name": "Other Co", "prices": [{"tool": "mini-digger", "day": 130}]},
+            {**base, "slug": "unsaid-co", "name": "Unsaid Co", "vat_not_stated": True, "prices": [{"tool": "mini-digger", "day": 90}]}]
+    _, out = make(tmp_path, {**SAMPLE, "suppliers": rows})
+    page = read(out, f"/hire/diggers-and-excavators/mini-digger/{base['area']}/")
+    assert page.index("Known Co") < page.index("Other Co") < page.index("Unsaid Co")
+    assert "VAT not stated" in page and "listed last" in page and "from £120 a day" in page
+    assert page.index("Lowest day price") < page.index("Other Co")
+    assert "does not say whether its prices include VAT" in read(out, "/hire-companies/unsaid-co/")

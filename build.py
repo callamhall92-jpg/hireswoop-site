@@ -109,6 +109,7 @@ def cells(p: dict) -> str:
 
 
 TRADE = '<span class="pill">Trade account needed</span>'
+NO_VAT = '<span class="pill">VAT not stated</span>'
 
 
 def money(value) -> str:
@@ -321,7 +322,7 @@ class Site:
                 if key not in nearest or (order(p)[0], self.reach[area][s["slug"]]) < (order(nearest[key][1])[0], self.reach[area][nearest[key][0]["slug"]]):
                     nearest[key] = (s, p)
             rows = list(nearest.values())
-        return sorted(rows, key=lambda r: order(r[1]))
+        return sorted(rows, key=lambda r: (bool(r[0].get("vat_not_stated")), order(r[1])))      # prices whose VAT basis is unknown cannot be ranked against the rest
 
     def unpriced_for(self, cat: str, tool: str, area: str) -> list[dict]:
         priced = {s["slug"] for s, _ in self.prices_for(tool, area)}
@@ -338,8 +339,10 @@ class Site:
         out = [f'<div class="demo demo-wide"><div class="demo-head"><strong>{e(heading)}</strong></div>',
                '<div class="row row-head" aria-hidden="true"><span>Hire company</span><span>Day</span><span>Weekend</span><span>Week</span><span></span></div>']
         for i, (s, p) in enumerate(rows):
-            best = ' <span class="pill pill-good">Lowest day price</span>' if i == 0 and sum(1 for _, q in rows if money(q.get("day"))) > 1 and money(p.get("day")) else ""
+            best = ' <span class="pill pill-good">Lowest day price</span>' if (i == 0 and money(p.get("day")) and not s.get("vat_not_stated")
+                                                                                   and sum(1 for t, q in rows if money(q.get("day")) and not t.get("vat_not_stated")) > 1) else ""
             best += f" {TRADE}" if s.get("trade_only") else ""
+            best += f" {NO_VAT}" if s.get("vat_not_stated") else ""
             checked = f"Checked {nice_date(p.get('checked'))}" if nice_date(p.get("checked")) else ""
             sub = ", ".join(x for x in (e(p.get("variant")), e(s.get("town")), self.away(area, s), checked) if x)
             out.append(f'<div class="row"><div class="name">{e(s["name"])}{best}<small>{sub}</small></div>{cells(p)}'
@@ -351,6 +354,8 @@ class Site:
         foot = "Prices include VAT. Delivery and extras are charged by the hire company; confirm the full price before you commit."
         if any(not money(p.get("day")) and money(p.get("from")) for _, p in rows):
             foot += " A \"from\" price is the company's lowest published rate for the tool; it does not say what hire period it covers."
+        if any(s.get("vat_not_stated") for s, _ in rows):
+            foot = foot.replace("Prices include VAT.", "Prices include VAT, except where marked \"VAT not stated\": those companies do not say whether their prices include it, so they are shown as published and listed last.")
         out.append(f'<p class="demo-foot">{foot}</p></div>')
         return "".join(out)
 
@@ -404,10 +409,11 @@ class Site:
         nav, ld = crumbs(cfg, [("Home", "/"), ("Browse tools", "/hire/"), (c["name"], f'/hire/{c["slug"]}/'), (t["name"], path)])
         rows = self.prices_for(t["slug"])
         guide = ""
-        if sum(1 for _, p in rows if money(p.get("day"))) >= 3:
-            days = sorted(float(p["day"]) for _, p in rows if money(p.get("day")))
+        known = [(s, p) for s, p in rows if not s.get("vat_not_stated")]      # the summary speaks of prices including VAT
+        if sum(1 for _, p in known if money(p.get("day"))) >= 3:
+            days = sorted(float(p["day"]) for _, p in known if money(p.get("day")))
             guide = (f'<p class="lede-2">Day hire for a {e(t["name"].lower())} runs from {money(days[0])} to {money(days[-1])} including VAT, '
-                     f'across the {len(rows)} prices we hold. Checked {nice_date(self.updated)}.</p>')
+                     f'across the {len(known)} prices we hold. Checked {nice_date(self.updated)}.</p>')
         selling = {s["slug"] for s, _ in rows}
         priced_areas = sorted(a for a, depots in self.reach.items() if selling & depots.keys())
         area_links = ""
@@ -429,7 +435,7 @@ class Site:
             local = self.prices_for(t["slug"], a)
             around = any(self.reach[a][s["slug"]] for s, _ in local)
             table = self.compare(t, local, self.unpriced_for(c["slug"], t["slug"], a), f'Hire companies in {"and around " if around else ""}{area["name"]}', a)
-            low = money(local[0][1].get("day"))
+            low = "" if local[0][0].get("vat_not_stated") else money(local[0][1].get("day"))
             title = f'{t["name"]} hire in {area["name"]} from {low} a day | Hireswoop' if low else f'{t["name"]} hire in {area["name"]}: compare prices | Hireswoop'
             self.write(apath, title,
                        f'Compare {t["name"].lower()} hire in {"and around " if around else ""}{area["name"]}: {len(local)} {"price" if len(local) == 1 else "prices"} from local hire companies'
@@ -467,6 +473,7 @@ class Site:
         tag = f'<span class="pill pill-good">{n} {"price" if n == 1 else "prices"}</span>' if n else '<span class="pill">Prices on request</span>'
         cats = ", ".join(CATS[c]["name"] for c in s.get("categories") or [] if c in CATS)
         tag += TRADE if s.get("trade_only") else ""
+        tag += NO_VAT if s.get("vat_not_stated") else ""
         return (f'<li><a href="/hire-companies/{s["slug"]}/"><strong>{e(s["name"])}</strong>{tag}<span>{e(", ".join(x for x in (s.get("town"), away) if x))}</span><span>{e(cats)}</span></a></li>')
 
     def supplier_pages(self) -> None:
@@ -501,6 +508,7 @@ class Site:
                        f'{s["name"]} in {a["name"]}: what they hire out, contact details and prices where published.',
                        f'<main id="main" class="wrap page">{nav}<h1>{e(s["name"])}</h1>{claimed}'
                        + ('<p class="fine">This company hires only to customers with a trade account.</p>' if s.get("trade_only") else "")
+                       + ('<p class="fine">This company does not say whether its prices include VAT. They are shown here as it publishes them; ask before you book.</p>' if s.get("vat_not_stated") else "")
                        + f'<ul class="facts">{facts}</ul>'
                        f'{(chr(60) + "p class=" + chr(34) + "more" + chr(34) + chr(62) + out_link(web, s["slug"], "site", "Visit " + s["name"] + chr(39) + "s website", "btn") + "</p>") if web else ""}'
                        f'{prices}<h2 class="h-sub">What they hire out</h2><div class="chips chips-left">{cats}</div>{cta_box()}</main>', ld + json_ld(biz))
