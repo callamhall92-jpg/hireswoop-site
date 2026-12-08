@@ -32,3 +32,30 @@
     }
   } catch (e) {}
 })();
+
+// "Use my location": finds the nearest town we list from the browser's location. The position is used here and never sent anywhere.
+(function () {
+  if (!navigator.geolocation) return;
+  document.querySelectorAll("form.search .near-me").forEach(function (b) {
+    b.hidden = false;
+    b.addEventListener("click", function () {
+      var f = b.form, was = b.textContent;
+      b.textContent = "Finding you…"; b.disabled = true;
+      function done(msg) { b.textContent = msg || was; b.disabled = false; }
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        fetch("/search.json").then(function (r) { return r.json(); }).then(function (ix) {
+          var la = pos.coords.latitude, lo = pos.coords.longitude, best = null, bd = 1e9, k = Math.cos(la * Math.PI / 180);
+          ix.areas.forEach(function (a) {
+            if (!a.c) return;
+            var d = Math.sqrt(Math.pow(a.c[0] - la, 2) + Math.pow((a.c[1] - lo) * k, 2)) * 69;
+            if (d < bd) { bd = d; best = a; }
+          });
+          if (!best || bd > 60) { done("No listings near you yet"); return; }
+          f.elements.near.value = best.n;
+          if ((f.elements.tool.value || "").trim()) f.submit();
+          else location.href = "/tool-hire/" + best.s + "/";
+        }).catch(function () { done(); });
+      }, function () { done("Location not available"); }, { maximumAge: 600000, timeout: 10000 });
+    });
+  });
+})();

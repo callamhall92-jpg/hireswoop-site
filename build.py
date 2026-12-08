@@ -143,11 +143,12 @@ def crumbs(cfg: dict, trail: list[tuple[str, str]]) -> tuple[str, str]:
 
 def search_form(tool: str = "", compact: bool = False) -> str:
     return (f'<form class="search{" search-left" if compact else ""}" action="/search/" method="get" role="search">'
-            '<div class="field"><label for="tool">Tool</label>'
-            f'<input id="tool" name="tool" type="search" placeholder="Mini digger, floor sander…" autocomplete="off" value="{e(tool)}" required></div>'
+            '<div class="field"><label for="tool">Tool <span class="opt">(optional)</span></label>'
+            f'<input id="tool" name="tool" type="search" placeholder="Mini digger, floor sander…" autocomplete="off" value="{e(tool)}"></div>'
             '<div class="field"><label for="near">Where</label>'
-            '<input id="near" name="near" type="text" placeholder="Postcode or town" autocomplete="postal-code" required></div>'
-            '<button class="btn" type="submit">Compare prices</button></form>')
+            '<input id="near" name="near" type="text" placeholder="Postcode or town" autocomplete="postal-code" required>'
+            '<button class="near-me" type="button" hidden>Use my location</button></div>'
+            '<button class="btn" type="submit">Search</button></form>')
 
 
 def options_list() -> str:
@@ -576,7 +577,8 @@ class Site:
         places = {name: near[code] for name, code in PLACES.items() if code in near}
         index = {"tools": [{"n": t["name"], "u": f'/hire/{c["slug"]}/{t["slug"]}/', "s": t["slug"], "k": t.get("also") or []} for c in CATALOGUE for t in c["tools"]],
                  "cats": [{"n": c["name"], "u": f'/hire/{c["slug"]}/'} for c in CATALOGUE],
-                 "areas": [{"n": a["name"], "s": a["slug"], "d": a.get("districts") or []} for a in self.live_areas()], "pairs": pairs, "near": near, "places": places}
+                 "areas": [{"n": a["name"], "s": a["slug"], "d": a.get("districts") or [], "c": [round(x, 3) for x in self.centre[a["slug"]]]}
+                           for a in self.live_areas() if a["slug"] in self.centre], "pairs": pairs, "near": near, "places": places}
         (self.out / "search.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")))
         priced = sum(1 for s in self.suppliers if any(shown(p) for p in s.get("prices") or []))
         counts = (f"- Hire companies listed on {nice_date(self.updated)}: {len(self.suppliers):,} across {len(self.live_areas()):,} areas; {priced:,} publish prices\n"

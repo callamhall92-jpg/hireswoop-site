@@ -40,6 +40,7 @@
       }
     } catch (e) {}
     if (found) { location.replace(top.u + area.s + "/"); return; }
+    if (!tool && area) { location.replace("/tool-hire/" + area.s + "/"); return; }   // no tool given: every hire shop in or near that town
     title.textContent = "Results for " + (tool || "tool hire") + (near ? " near " + near : "");
     var quote = "/request-a-quote/?tool=" + encodeURIComponent(top ? top.n : tool) + "&near=" + encodeURIComponent(near);
     if (near) {
