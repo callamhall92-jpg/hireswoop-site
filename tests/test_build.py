@@ -241,3 +241,12 @@ def test_a_company_placed_by_its_town_district_is_found_nearby(tmp_path):
     page = read(out, f"/hire/diggers-and-excavators/mini-digger/{base['area']}/")
     assert "Town Co" in page and "£99" in page
     assert "Delivery only, no trade counter" in read(out, "/hire-companies/town-co/")
+
+
+def test_search_works_by_town_alone_and_offers_the_visitors_location(tmp_path):
+    _, out = make(tmp_path)
+    home = read(out, "/")
+    assert 'name="tool"' in home and 'name="tool" type="search" placeholder="Mini digger, floor sander…" autocomplete="off" value="" required' not in home
+    assert 'class="near-me"' in home
+    ix = json.loads((out / "search.json").read_text())
+    assert ix["areas"] and all(len(a["c"]) == 2 for a in ix["areas"])
