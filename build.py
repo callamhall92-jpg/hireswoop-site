@@ -6,6 +6,7 @@ Run `python build.py` to build from the live data endpoint in config.json, or
 import datetime
 import hashlib
 import html
+import collections
 import json
 import math
 import re
@@ -272,6 +273,7 @@ class Site:
         self.base = (ROOT / "templates" / "base.html").read_text()
         self.paths: list[str] = []
         self.held_back = 0
+        self.mix: collections.Counter = collections.Counter()
         self.areas = {a["slug"]: a for a in data.get("areas") or [] if re.fullmatch(r"[a-z0-9-]+", str(a.get("slug", "")))}
         self.suppliers = [s for s in data.get("suppliers") or []
                           if re.fullmatch(r"[a-z0-9-]+", str(s.get("slug", ""))) and s.get("area") in self.areas and s.get("name")]
@@ -458,6 +460,7 @@ class Site:
             table = self.compare(t, local, unpriced, f'Hire companies in {"and around " if around else ""}{area["name"]}', a)
             # A page with one company on it is the same page in every town: offer search engines only those with a real choice.
             choice = len(local) + len(unpriced) >= THIN_BELOW
+            self.mix[(min(len(local), 3), min(len(unpriced), 3))] += 1
             offer = price_ld(f'{t["name"]} hire in {area["name"]}', cfg["site_url"] + apath, [r for r in local if not r[0].get("vat_not_stated")], t.get("desc")) if choice else ""
             low = "" if local[0][0].get("vat_not_stated") else money(local[0][1].get("day"))
             title = f'{t["name"]} hire in {area["name"]} from {low} a day | Hireswoop' if low else f'{t["name"]} hire in {area["name"]}: compare prices | Hireswoop'
@@ -657,6 +660,7 @@ def main() -> int:
     site = Site(cfg, data, ROOT / "dist")
     site.build()
     print(f"Held back from search engines as too thin: {site.held_back} pages.")
+    print("Tool-in-town pages by (priced companies, unpriced companies), 3 = 3 or more:", dict(sorted(site.mix.items())))
     print(f"Built {len(site.paths)} public pages with {site.companies} hire companies in {len(site.suppliers)} branches. "
           f"{'Visible to' if site.cfg['launched'] else 'Hidden from'} search engines.")
     return 0
