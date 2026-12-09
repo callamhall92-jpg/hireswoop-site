@@ -28,7 +28,8 @@ _OUT = json.loads((ROOT / "data" / "outcodes.json").read_text())
 DISTRICTS, PLACES = _OUT["districts"], _OUT["places"]
 NEAR_MILES = 10          # a depot this close to a town is shown on that town's pages
 DELIVERY_CAP = 30         # a published delivery distance widens a depot's reach, up to this
-THIN_BELOW = 2           # a tool-in-town page goes to search engines once it shows at least this many companies
+THIN_BELOW = 2           # a tool-in-town page goes to search engines once at least this many companies publish a price there
+SITEMAP_MAX = 40000      # addresses per sitemap file (the limit is 50,000)
 SEARCH_MILES = 20        # a postcode this close to a town we cover is sent to that town
 NOINDEX = '<meta name="robots" content="noindex">'
 AI_CRAWLERS = ("OAI-SearchBot", "ChatGPT-User", "GPTBot", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended")
@@ -459,7 +460,7 @@ class Site:
             unpriced = self.unpriced_for(c["slug"], t["slug"], a)
             table = self.compare(t, local, unpriced, f'Hire companies in {"and around " if around else ""}{area["name"]}', a)
             # A page with one company on it is the same page in every town: offer search engines only those with a real choice.
-            choice = len(local) + len(unpriced) >= THIN_BELOW
+            choice = len(local) >= THIN_BELOW          # companies with a price here; "prices on request" listings alone don't make a comparison
             self.mix[(min(len(local), 3), min(len(unpriced), 3))] += 1
             offer = price_ld(f'{t["name"]} hire in {area["name"]}', cfg["site_url"] + apath, [r for r in local if not r[0].get("vat_not_stated")], t.get("desc")) if choice else ""
             low = "" if local[0][0].get("vat_not_stated") else money(local[0][1].get("day"))
@@ -584,8 +585,17 @@ class Site:
 
     def machine_files(self) -> None:
         cfg, site = self.cfg, self.cfg["site_url"]
-        urls = "".join(f"<url><loc>{site}{p}</loc><lastmod>{self.updated}</lastmod></url>" for p in self.paths)
-        (self.out / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
+        def urlset(paths: list[str]) -> str:
+            urls = "".join(f"<url><loc>{site}{p}</loc><lastmod>{self.updated}</lastmod></url>" for p in paths)
+            return f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n'
+        if len(self.paths) <= SITEMAP_MAX:
+            (self.out / "sitemap.xml").write_text(urlset(self.paths))
+        else:                                                   # past the per-file limit: sitemap.xml becomes an index of numbered files
+            parts = [self.paths[i:i + SITEMAP_MAX] for i in range(0, len(self.paths), SITEMAP_MAX)]
+            for i, part in enumerate(parts, 1):
+                (self.out / f"sitemap-{i}.xml").write_text(urlset(part))
+            items = "".join(f"<sitemap><loc>{site}/sitemap-{i}.xml</loc><lastmod>{self.updated}</lastmod></sitemap>" for i in range(1, len(parts) + 1))
+            (self.out / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{items}</sitemapindex>\n')
         if cfg.get("launched"):
             robots = ("User-agent: *\nAllow: /\n\n" + "".join(f"User-agent: {b}\nAllow: /\n\n" for b in AI_CRAWLERS) + f"Sitemap: {site}/sitemap.xml\n")
         else:

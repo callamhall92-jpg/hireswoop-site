@@ -265,3 +265,12 @@ def test_one_company_tool_pages_are_kept_out_of_search_and_real_choices_carry_a_
         if not thin:
             assert '"AggregateOffer"' in html or "a day" not in html
     assert site.held_back + len(site.paths) > len(site.paths) or all('noindex' not in f.read_text() for f in pages)
+
+
+def test_a_long_sitemap_is_split_under_an_index(tmp_path, monkeypatch):
+    monkeypatch.setattr(build, "SITEMAP_MAX", 50)
+    site, out = make(tmp_path, launched=True)
+    index = (out / "sitemap.xml").read_text()
+    assert "<sitemapindex" in index and (out / "sitemap-1.xml").exists()
+    total = sum((out / f"sitemap-{i}.xml").read_text().count("<loc>") for i in range(1, index.count("<sitemap>") + 1))
+    assert total == len(site.paths)

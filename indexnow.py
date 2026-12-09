@@ -23,7 +23,10 @@ def main(argv: list[str]) -> int:
         print(json.dumps({"submitted": 0, "reason": "not launched"}))
         return 0
     everything = "--all" in argv or datetime.date.today().weekday() == 0     # every page on Mondays, price pages daily
-    batch = urls(open("dist/sitemap.xml").read(), everything)[:10000]
+    text = open("dist/sitemap.xml").read()
+    if "<sitemapindex" in text:                                  # split sitemap: read every part
+        text = "".join(open("dist/" + u.rsplit("/", 1)[1]).read() for u in re.findall(r"<loc>([^<]+)</loc>", text))
+    batch = urls(text, everything)[:10000]
     body = json.dumps({"host": HOST, "key": KEY, "keyLocation": f"https://{HOST}/{KEY}.txt", "urlList": batch}).encode()
     req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body, method="POST",
                                  headers={"Content-Type": "application/json; charset=utf-8"})
