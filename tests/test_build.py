@@ -250,3 +250,18 @@ def test_search_works_by_town_alone_and_offers_the_visitors_location(tmp_path):
     assert 'class="near-me"' in home
     ix = json.loads((out / "search.json").read_text())
     assert ix["areas"] and all(len(a["c"]) == 2 for a in ix["areas"])
+
+
+def test_one_company_tool_pages_are_kept_out_of_search_and_real_choices_carry_a_price_range(tmp_path):
+    site, out = make(tmp_path, launched=True)
+    sitemap = (out / "sitemap.xml").read_text()
+    pages = [p for p in out.glob("hire/*/*/*/index.html")]
+    assert pages
+    for f in pages:
+        html = f.read_text()
+        path = "/" + str(f.parent.relative_to(out)) + "/"
+        thin = 'name="robots" content="noindex"' in html
+        assert thin == (path not in sitemap.replace(CFG["site_url"], ""))
+        if not thin:
+            assert '"AggregateOffer"' in html or "a day" not in html
+    assert site.held_back + len(site.paths) > len(site.paths) or all('noindex' not in f.read_text() for f in pages)
