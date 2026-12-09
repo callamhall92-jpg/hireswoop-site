@@ -27,6 +27,7 @@ _OUT = json.loads((ROOT / "data" / "outcodes.json").read_text())
 DISTRICTS, PLACES = _OUT["districts"], _OUT["places"]
 NEAR_MILES = 10          # a depot this close to a town is shown on that town's pages
 DELIVERY_CAP = 30         # a published delivery distance widens a depot's reach, up to this
+THIN_BELOW = 2           # a tool-in-town page goes to search engines once it shows at least this many companies
 SEARCH_MILES = 20        # a postcode this close to a town we cover is sent to that town
 NOINDEX = '<meta name="robots" content="noindex">'
 AI_CRAWLERS = ("OAI-SearchBot", "ChatGPT-User", "GPTBot", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended")
@@ -130,6 +131,19 @@ def nice_date(iso: str | None) -> str:
 
 def json_ld(data) -> str:
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+
+
+def price_ld(name: str, url: str, rows: list[tuple[dict, dict]], desc: str | None = None) -> str:
+    """The day-rate range as an AggregateOffer, from prices whose VAT basis is known. Nothing when there are no day rates."""
+    days = sorted(float(p["day"]) for _, p in rows if money(p.get("day")))
+    if not days:
+        return ""
+    ld = {"@context": "https://schema.org", "@type": "Product", "name": name, "url": url,
+          "offers": {"@type": "AggregateOffer", "priceCurrency": "GBP", "lowPrice": f"{days[0]:.2f}", "highPrice": f"{days[-1]:.2f}",
+                     "offerCount": len({(s.get("chain") or s["name"].strip().lower()) for s, p in rows if money(p.get("day"))})}}
+    if desc:
+        ld["description"] = desc
+    return json_ld(ld)
 
 
 def crumbs(cfg: dict, trail: list[tuple[str, str]]) -> tuple[str, str]:
@@ -257,6 +271,7 @@ class Site:
         self.data, self.out = data, out
         self.base = (ROOT / "templates" / "base.html").read_text()
         self.paths: list[str] = []
+        self.held_back = 0
         self.areas = {a["slug"]: a for a in data.get("areas") or [] if re.fullmatch(r"[a-z0-9-]+", str(a.get("slug", "")))}
         self.suppliers = [s for s in data.get("suppliers") or []
                           if re.fullmatch(r"[a-z0-9-]+", str(s.get("slug", ""))) and s.get("area") in self.areas and s.get("name")]
@@ -288,9 +303,10 @@ class Site:
         hooks = {k: cfg.get(k) for k in ("hit_url", "search_log_url", "out_url") if cfg.get(k)}
         self.hooks = f"<script>window.HS={json.dumps(hooks)}</script>" if hooks else ""
 
-    def write(self, path: str, title: str, description: str, body: str, head_extra: str = "", private: bool = False) -> None:
-        """private pages (forms, search results, errors) are never indexed, measured or put in the sitemap."""
-        hidden = private or not self.cfg.get("launched")
+    def write(self, path: str, title: str, description: str, body: str, head_extra: str = "", private: bool = False, index: bool = True) -> None:
+        """private pages (forms, search results, errors) are never indexed, measured or put in the sitemap.
+        index=False: a public page too thin to offer search engines yet (kept out of the index and the sitemap, still measured)."""
+        hidden = private or not index or not self.cfg.get("launched")
         head = head_extra + (NOINDEX if hidden else "") + self.hooks
         guides = '<a href="/guides/">Guides</a>' if GUIDES else ""
         areas = '<a href="/tool-hire/">Areas</a>' if self.suppliers else ""
@@ -302,8 +318,10 @@ class Site:
             target = target / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(_ASSET.sub(_versioned, text))
-        if not private:
+        if not private and index:
             self.paths.append(path)
+        elif not private:
+            self.held_back += 1
 
     # ---- directory data ----
     @staticmethod
@@ -415,6 +433,7 @@ class Site:
             days = sorted(float(p["day"]) for _, p in known if money(p.get("day")))
             guide = (f'<p class="lede-2">Day hire for a {e(t["name"].lower())} runs from {money(days[0])} to {money(days[-1])} including VAT, '
                      f'across the {len(known)} prices we hold. Checked {nice_date(self.updated)}.</p>')
+        offer = price_ld(f'{t["name"]} hire', cfg["site_url"] + path, known, t.get("desc"))
         selling = {s["slug"] for s, _ in rows}
         priced_areas = sorted(a for a, depots in self.reach.items() if selling & depots.keys())
         area_links = ""
@@ -428,14 +447,18 @@ class Site:
                    f'Compare {t["name"].lower()} hire prices from companies near you. {t["desc"]}',
                    f'<main id="main" class="wrap page">{nav}<div class="tool-head">{art(t["slug"], 96)}<div><h1>{e(t["name"])} hire</h1><p class="lede">{e(t["desc"])}</p></div></div>{also}{guide}'
                    f'{search_form(t["name"], compact=True)}<div class="doc doc-in">{area_links}<h2>Before you hire</h2><ul>{checks}</ul></div>{cta_box(t["name"])}'
-                   f'<h2 class="h-sub">More in {e(c["name"].lower())}</h2><ul class="cats cats-wide">{others}</ul></main>', ld)
+                   f'<h2 class="h-sub">More in {e(c["name"].lower())}</h2><ul class="cats cats-wide">{others}</ul></main>', ld + offer)
         for a in priced_areas:
             area = self.areas[a]
             apath = f"{path}{a}/"
             nav2, ld2 = crumbs(cfg, [("Home", "/"), (c["name"], f'/hire/{c["slug"]}/'), (t["name"], path), (area["name"], apath)])
             local = self.prices_for(t["slug"], a)
             around = any(self.reach[a][s["slug"]] for s, _ in local)
-            table = self.compare(t, local, self.unpriced_for(c["slug"], t["slug"], a), f'Hire companies in {"and around " if around else ""}{area["name"]}', a)
+            unpriced = self.unpriced_for(c["slug"], t["slug"], a)
+            table = self.compare(t, local, unpriced, f'Hire companies in {"and around " if around else ""}{area["name"]}', a)
+            # A page with one company on it is the same page in every town: offer search engines only those with a real choice.
+            choice = len(local) + len(unpriced) >= THIN_BELOW
+            offer = price_ld(f'{t["name"]} hire in {area["name"]}', cfg["site_url"] + apath, [r for r in local if not r[0].get("vat_not_stated")], t.get("desc")) if choice else ""
             low = "" if local[0][0].get("vat_not_stated") else money(local[0][1].get("day"))
             title = f'{t["name"]} hire in {area["name"]} from {low} a day | Hireswoop' if low else f'{t["name"]} hire in {area["name"]}: compare prices | Hireswoop'
             self.write(apath, title,
@@ -443,7 +466,7 @@ class Site:
                        + (f', from {low} a day including VAT.' if low else '.'),
                        f'<main id="main" class="wrap page">{nav2}<div class="tool-head">{art(t["slug"], 96)}<div><h1>{e(t["name"])} hire in {e(area["name"])}</h1><p class="lede">{e(t["desc"])}</p></div></div>{table}'
                        f'<div class="doc doc-in"><h2>Before you hire</h2><ul>{checks}</ul></div>{cta_box(t["name"])}'
-                       f'<p class="more"><a href="/tool-hire/{a}/">All tool hire in {e(area["name"])}</a></p></main>', ld2)
+                       f'<p class="more"><a href="/tool-hire/{a}/">All tool hire in {e(area["name"])}</a></p></main>', ld2 + offer, index=choice)
 
     def area_pages(self) -> None:
         cfg, live = self.cfg, self.live_areas()
@@ -633,6 +656,7 @@ def main() -> int:
         return 1
     site = Site(cfg, data, ROOT / "dist")
     site.build()
+    print(f"Held back from search engines as too thin: {site.held_back} pages.")
     print(f"Built {len(site.paths)} public pages with {site.companies} hire companies in {len(site.suppliers)} branches. "
           f"{'Visible to' if site.cfg['launched'] else 'Hidden from'} search engines.")
     return 0
