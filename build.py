@@ -12,6 +12,7 @@ import math
 import re
 import shutil
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 from string import Template
@@ -653,14 +654,28 @@ class Site:
         self.machine_files()
 
 
+def fetch_data(url: str, tries: int = 4, wait: int = 45) -> dict:
+    """The data service sometimes answers 503 for a minute or two (seen while the price loader is writing): try again before failing the build."""
+    import time
+    for attempt in range(1, tries + 1):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "hireswoop-site-build"})
+            with urllib.request.urlopen(req, timeout=90) as resp:
+                return json.loads(resp.read())
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as err:
+            if attempt == tries or (isinstance(err, urllib.error.HTTPError) and err.code < 500):
+                raise
+            print(f"Data service not ready ({err}); trying again in {wait * attempt}s.")
+            time.sleep(wait * attempt)
+    return {}
+
+
 def main() -> int:
     cfg = json.loads((ROOT / "config.json").read_text())
     if len(sys.argv) > 1:
         data = json.loads(Path(sys.argv[1]).read_text())
     elif cfg.get("data_url"):
-        req = urllib.request.Request(cfg["data_url"], headers={"User-Agent": "hireswoop-site-build"})
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            data = json.loads(resp.read())
+        data = fetch_data(cfg["data_url"])
     else:
         data = {}
     n = len(data.get("suppliers") or [])
