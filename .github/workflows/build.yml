@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '23 5 * * *'   # after the daily data run
+    - cron: '23 5,11,17 * * *'   # three a day: GitHub often runs scheduled builds hours late or drops them
   workflow_dispatch:
 permissions:
   contents: read
