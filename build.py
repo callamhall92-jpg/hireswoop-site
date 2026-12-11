@@ -372,7 +372,7 @@ class Site:
                        f'<div class="act">{out_link(p.get("url"), s["slug"], "product", "View on their site", "btn") or ""}'
                        f'<a class="btn btn-light" href="/hire-companies/{s["slug"]}/">Details</a></div></div>')
         for s in unpriced:
-            out.append(f'<div class="row"><div class="name">{e(s["name"])}<small>{e(s.get("town"))}</small></div><div class="none">Prices on request</div>'
+            out.append(f'<div class="row"><div class="name">{e(s["name"])}<small>{e(s.get("town"))}</small></div><div class="none">Contact for a quote</div>'
                        f'<div class="act"><a class="btn" href="/request-a-quote/?tool={e(tool["name"])}">Request a quote</a></div></div>')
         foot = "Prices include VAT. Delivery and extras are charged by the hire company; confirm the full price before you commit."
         if any(not money(p.get("day")) and money(p.get("from")) for _, p in rows):
@@ -461,7 +461,7 @@ class Site:
             unpriced = self.unpriced_for(c["slug"], t["slug"], a)
             table = self.compare(t, local, unpriced, f'Hire companies in {"and around " if around else ""}{area["name"]}', a)
             # A page with one company on it is the same page in every town: offer search engines only those with a real choice.
-            choice = len(local) >= THIN_BELOW          # companies with a price here; "prices on request" listings alone don't make a comparison
+            choice = len(local) >= THIN_BELOW          # companies with a price here; "contact for a quote" listings alone don't make a comparison
             self.mix[(min(len(local), 3), min(len(unpriced), 3))] += 1
             offer = price_ld(f'{t["name"]} hire in {area["name"]}', cfg["site_url"] + apath, [r for r in local if not r[0].get("vat_not_stated")], t.get("desc")) if choice else ""
             low = "" if local[0][0].get("vat_not_stated") else money(local[0][1].get("day"))
@@ -499,7 +499,7 @@ class Site:
 
     def supplier_card(self, s: dict, away: str = "") -> str:
         n = len([p for p in s.get("prices") or [] if shown(p)])
-        tag = f'<span class="pill pill-good">{n} {"price" if n == 1 else "prices"}</span>' if n else '<span class="pill">Prices on request</span>'
+        tag = f'<span class="pill pill-good">{n} {"price" if n == 1 else "prices"}</span>' if n else '<span class="pill">Contact for a quote</span>'
         cats = ", ".join(CATS[c]["name"] for c in s.get("categories") or [] if c in CATS)
         tag += TRADE if s.get("trade_only") else ""
         tag += NO_VAT if s.get("vat_not_stated") else ""
