@@ -25,7 +25,11 @@ def main(argv: list[str]) -> int:
     everything = "--all" in argv or datetime.date.today().weekday() == 0     # every page on Mondays, price pages daily
     text = open("dist/sitemap.xml").read()
     if "<sitemapindex" in text:                                  # split sitemap: read every part
-        text = "".join(open("dist/" + u.rsplit("/", 1)[1]).read() for u in re.findall(r"<loc>([^<]+)</loc>", text))
+        parts = [Path("dist") / u.rsplit("/", 1)[1] for u in re.findall(r"<loc>([^<]+)</loc>", text)]
+        missing = [x.name for x in parts if not x.exists()]
+        if missing:                                              # never fail the deploy over this: say so and send what is there
+            print(json.dumps({"missing_sitemaps": missing}))
+        text = "".join(x.read_text() for x in parts if x.exists())
     batch = urls(text, everything)[:10000]
     body = json.dumps({"host": HOST, "key": KEY, "keyLocation": f"https://{HOST}/{KEY}.txt", "urlList": batch}).encode()
     req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body, method="POST",
