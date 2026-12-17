@@ -33,7 +33,7 @@ jobs:
         with:
           name: sitemap
           path: |
-            dist/sitemap.xml
+            dist/sitemap*.xml
             dist/robots.txt
           retention-days: 2
   deploy:
