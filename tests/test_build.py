@@ -274,3 +274,13 @@ def test_a_long_sitemap_is_split_under_an_index(tmp_path, monkeypatch):
     assert "<sitemapindex" in index and (out / "sitemap-1.xml").exists()
     total = sum((out / f"sitemap-{i}.xml").read_text().count("<loc>") for i in range(1, index.count("<sitemap>") + 1))
     assert total == len(site.paths)
+
+
+def test_cost_guide_counts_each_company_once_and_needs_three():
+    import build as b
+    mk = lambda name, day, week=None, chain=None: ({"name": name, "slug": name, "chain": chain}, {"day": day, "week": week})
+    rows = [mk("a", 40, 120), mk("b", 50, 150), mk("c", 60, 180, "TP"), mk("d", 70, None, "TP")]   # c and d are one chain
+    html, qa = b.cost_guide("Mini digger", rows, "2026-12-18")
+    assert "How much does mini digger hire cost?" in html and len(qa) == 2
+    assert "£50" in qa[0][1] and "3 hire companies" in qa[0][1]
+    assert b.cost_guide("Mini digger", rows[:2], "2026-12-18") == ("", [])
