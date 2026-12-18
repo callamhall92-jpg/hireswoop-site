@@ -44,7 +44,13 @@ while true; do
   echo
   read -rp "GitHub repository as owner/name (leave blank to finish): " REPO
   [ -z "$REPO" ] && break
-  read -rsp "Runner token for $REPO (hidden as you type): " TOKEN; echo
+  TOKEN=""
+  if [[ "$REPO" == *"--token"* ]]; then                 # the whole ./config.sh line was pasted: take both parts from it
+    TOKEN=$(sed -E 's/.*--token[ ]+([A-Za-z0-9]+).*/\1/' <<<"$REPO")
+  fi
+  REPO=$(sed -E 's#.*github\.com/##; s#[ ].*##; s#/$##' <<<"$REPO")
+  [[ "$REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || { echo "That doesn't look like owner/name. Try again."; continue; }
+  [ -z "$TOKEN" ] && { read -rsp "Runner token for $REPO (hidden as you type): " TOKEN; echo; }
   read -rp "How many runners for $REPO? " COUNT
   NAME=$(basename "$REPO")
   USERNAME="gh-$NAME"
