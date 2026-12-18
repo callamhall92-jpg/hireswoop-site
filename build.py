@@ -112,6 +112,49 @@ def cells(p: dict) -> str:
     return first + "".join(f'<div class="price">{money(p.get(k)) or "&ndash;"}<small>{lab}</small></div>' for k, lab in (("weekend", "Weekend"), ("week", "Week")))
 
 
+def median(values: list[float]) -> float:
+    v = sorted(values)
+    mid = len(v) // 2
+    return v[mid] if len(v) % 2 else (v[mid - 1] + v[mid]) / 2
+
+
+def cost_guide(name: str, rows: list[tuple[dict, dict]], updated: str) -> tuple[str, list[tuple[str, str]]]:
+    """'How much does it cost' from the prices we hold: one price per company (a chain's depots count once), VAT included only.
+    Returns the section and its questions and answers, or nothing when fewer than three companies publish a day rate."""
+    per_co: dict[str, dict] = {}
+    for s, p in rows:
+        per_co.setdefault(s.get("chain") or s["name"].strip().lower(), {"p": p, "chain": bool(s.get("chain"))})
+    day = [float(x["p"]["day"]) for x in per_co.values() if money(x["p"].get("day"))]
+    if len(day) < 3:
+        return "", []
+    low = name.lower()
+    week = [float(x["p"]["week"]) for x in per_co.values() if money(x["p"].get("week"))]
+    wkend = [float(x["p"]["weekend"]) for x in per_co.values() if money(x["p"].get("weekend"))]
+    ind = [float(x["p"]["day"]) for x in per_co.values() if not x["chain"] and money(x["p"].get("day"))]
+    chn = [float(x["p"]["day"]) for x in per_co.values() if x["chain"] and money(x["p"].get("day"))]
+    rows_html = [("Day", day)] + ([("Weekend", wkend)] if len(wkend) >= 3 else []) + ([("Week", week)] if len(week) >= 3 else [])
+    table = "".join(f"<tr><td>{k}</td><td>{money(round(median(v)))}</td><td>{money(min(v))} to {money(max(v))}</td><td>{len(v)}</td></tr>" for k, v in rows_html)
+    faqs = [(f"How much does it cost to hire a {low}?",
+             f"A typical day's hire is about {money(round(median(day)))} including VAT, the middle of {len(day)} hire companies' published prices "
+             f"(from {money(min(day))} to {money(max(day))}).")]
+    if len(week) >= 3:
+        days_worth = median(week) / median(day)
+        verdict = (f"so for jobs over {max(2, int(days_worth))} days a weekly rate tends to work out cheaper" if days_worth < 5
+                   else "so a weekly rate only pays off for jobs that need it most of the week")
+        faqs.append((f"Is it cheaper to hire a {low} for a week?",
+                     f"A week typically costs about {money(round(median(week)))}, roughly the price of {days_worth:.1f} days' hire, {verdict}."))
+    if len(ind) >= 3 and len(chn) >= 3:
+        cheaper = "independent hire shops" if median(ind) < median(chn) else "national chains"
+        faqs.append((f"Are national chains or local hire shops cheaper for a {low}?",
+                     f"In the prices we hold, {cheaper} come out cheaper on average: about {money(round(median(ind)))} a day at independents "
+                     f"against {money(round(median(chn)))} at the chains. Delivery, deposits and damage waivers can change the total."))
+    qa = "".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faqs)
+    html = (f'<h2>How much does {e(low)} hire cost?</h2>'
+            f'<table class="costs"><thead><tr><th>Hire period</th><th>Typical price</th><th>Range</th><th>Companies</th></tr></thead><tbody>{table}</tbody></table>'
+            f'<p class="fine">Prices include VAT, one per company, from each company\'s own website. Checked {nice_date(updated)}.</p>{qa}')
+    return html, faqs
+
+
 TRADE = '<span class="pill">Trade account needed</span>'
 NO_VAT = '<span class="pill">VAT not stated</span>'
 
@@ -275,6 +318,7 @@ class Site:
         self.base = (ROOT / "templates" / "base.html").read_text()
         self.paths: list[str] = []
         self.held_back = 0
+        self.cost_guides = 0
         self.mix: collections.Counter = collections.Counter()
         self.areas = {a["slug"]: a for a in data.get("areas") or [] if re.fullmatch(r"[a-z0-9-]+", str(a.get("slug", "")))}
         self.suppliers = [s for s in data.get("suppliers") or []
@@ -437,7 +481,12 @@ class Site:
             days = sorted(float(p["day"]) for _, p in known if money(p.get("day")))
             guide = (f'<p class="lede-2">Day hire for a {e(t["name"].lower())} runs from {money(days[0])} to {money(days[-1])} including VAT, '
                      f'across the {len(known)} prices we hold. Checked {nice_date(self.updated)}.</p>')
+        costs, qa = cost_guide(t["name"], known, self.updated)
+        self.cost_guides += bool(costs)
         offer = price_ld(f'{t["name"]} hire', cfg["site_url"] + path, known, t.get("desc"))
+        if qa:
+            offer += json_ld({"@context": "https://schema.org", "@type": "FAQPage",
+                              "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]})
         selling = {s["slug"] for s, _ in rows}
         priced_areas = sorted(a for a, depots in self.reach.items() if selling & depots.keys())
         area_links = ""
@@ -450,7 +499,7 @@ class Site:
         self.write(path, f'{t["name"]} hire: compare prices near you | Hireswoop',
                    f'Compare {t["name"].lower()} hire prices from companies near you. {t["desc"]}',
                    f'<main id="main" class="wrap page">{nav}<div class="tool-head">{art(t["slug"], 96)}<div><h1>{e(t["name"])} hire</h1><p class="lede">{e(t["desc"])}</p></div></div>{also}{guide}'
-                   f'{search_form(t["name"], compact=True)}<div class="doc doc-in">{area_links}<h2>Before you hire</h2><ul>{checks}</ul></div>{cta_box(t["name"])}'
+                   f'{search_form(t["name"], compact=True)}<div class="doc doc-in">{costs}{area_links}<h2>Before you hire</h2><ul>{checks}</ul></div>{cta_box(t["name"])}'
                    f'<h2 class="h-sub">More in {e(c["name"].lower())}</h2><ul class="cats cats-wide">{others}</ul></main>', ld + offer)
         for a in priced_areas:
             area = self.areas[a]
@@ -684,7 +733,7 @@ def main() -> int:
         return 1
     site = Site(cfg, data, ROOT / "dist")
     site.build()
-    print(f"Held back from search engines as too thin: {site.held_back} pages.")
+    print(f"Held back from search engines as too thin: {site.held_back} pages. Tool pages with a cost guide: {site.cost_guides}.")
     print("Tool-in-town pages by (priced companies, unpriced companies), 3 = 3 or more:", dict(sorted(site.mix.items())))
     print(f"Built {len(site.paths)} public pages with {site.companies} hire companies in {len(site.suppliers)} branches. "
           f"{'Visible to' if site.cfg['launched'] else 'Hidden from'} search engines.")
