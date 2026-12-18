@@ -319,6 +319,7 @@ class Site:
         self.paths: list[str] = []
         self.held_back = 0
         self.cost_guides = 0
+        self.typical: dict[str, tuple[str, str]] = {}    # tool slug -> (typical day price, page), for $cost_ placeholders in guides
         self.mix: collections.Counter = collections.Counter()
         self.areas = {a["slug"]: a for a in data.get("areas") or [] if re.fullmatch(r"[a-z0-9-]+", str(a.get("slug", "")))}
         self.suppliers = [s for s in data.get("suppliers") or []
@@ -483,6 +484,8 @@ class Site:
                      f'across the {len(known)} prices we hold. Checked {nice_date(self.updated)}.</p>')
         costs, qa = cost_guide(t["name"], known, self.updated)
         self.cost_guides += bool(costs)
+        if qa:
+            self.typical[t["slug"]] = (qa[0][1].split("about ", 1)[1].split(" including VAT")[0], path)
         offer = price_ld(f'{t["name"]} hire', cfg["site_url"] + path, known, t.get("desc"))
         if qa:
             offer += json_ld({"@context": "https://schema.org", "@type": "FAQPage",
@@ -619,6 +622,20 @@ class Site:
                            ("/404.html", "Page not found", "That page does not exist or has moved.")):
             self.write(path, f"{h} | Hireswoop", p, f'<main id="main" class="wrap doc"><h1>{h}</h1><p class="lede">{p}</p><p><a class="btn" href="/">Back to the homepage</a></p></main>', private=True)
 
+    def cost_words(self) -> dict[str, str]:
+        """$cost_<tool> in a guide becomes today's typical day price with a link, so articles never carry stale prices."""
+        out = {}
+        for c in CATALOGUE:
+            for t in c["tools"]:
+                path = f'/hire/{c["slug"]}/{t["slug"]}/'
+                name = e(t["name"].lower())
+                if t["slug"] in self.typical:
+                    price, _ = self.typical[t["slug"]]
+                    out["cost_" + t["slug"].replace("-", "_")] = f'about {price} a day including VAT (<a href="{path}">compare {name} prices</a>)'
+                else:
+                    out["cost_" + t["slug"].replace("-", "_")] = f'a price that varies by hire company (<a href="{path}">compare {name} hire</a>)'
+        return out
+
     def guide_pages(self) -> None:
         if not GUIDES:
             return
@@ -627,7 +644,7 @@ class Site:
         self.write("/guides/", "Tool hire guides | Hireswoop", "Plain-English guides to hiring tools and equipment in the UK.",
                    f'<main id="main" class="wrap page"><h1>Tool hire guides</h1><ul class="cats cats-wide">{cards}</ul></main>')
         for g in GUIDES:
-            body = Template((ROOT / "templates" / "guides" / f'{g["slug"]}.html').read_text()).substitute(cta=cta_box())
+            body = Template((ROOT / "templates" / "guides" / f'{g["slug"]}.html').read_text()).substitute(cta=cta_box(), **self.cost_words())
             ld = {"@context": "https://schema.org", "@type": "Article", "headline": g["title"], "description": g["description"], "datePublished": g["date"],
                   "dateModified": g.get("updated", g["date"]), "author": {"@type": "Organization", "name": "Hireswoop"}, "publisher": {"@type": "Organization", "name": "Hireswoop"},
                   "mainEntityOfPage": f'{cfg["site_url"]}/guides/{g["slug"]}/'}
