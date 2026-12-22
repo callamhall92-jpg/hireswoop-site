@@ -1,8 +1,6 @@
 {
  "why": "Callam 18 Dec 2026: 25 new guides, about 5 a week, seasonal first. Write them in order; the writer task removes nothing from this list, it moves each slug it publishes to done.",
  "todo": [
-  {"slug": "clearing-snow-and-ice-from-a-drive-or-site", "brief": "Gritting and clearing a drive, yard or site entrance: what to hire (power brush, leaf blower is not for this, pressure washer only after thaw), when to clear, salt versus grit, liability myths. Link power-brush."},
-  {"slug": "pumping-out-a-flooded-cellar-or-garden", "brief": "Submersible versus puddle versus centrifugal pump, hose lengths, where the water can legally go, electrical safety near water, drying afterwards. Link submersible-pump, puddle-pump, centrifugal-pump, pump-hose, dehumidifier."},
   {"slug": "heating-a-workshop-garage-or-site-in-winter", "brief": "Space heater versus fan heater, ventilation and carbon monoxide with fuel heaters, power supply sizing, condensation and why a dehumidifier helps. Link space-heater, fan-heater, dehumidifier."},
   {"slug": "fixing-a-frozen-or-burst-pipe-what-to-hire", "brief": "Pipe freezer for working without draining, pressure tester after repair, drying out the damage, when to call a plumber. Link pipe-freezer, pressure-tester, air-mover, dehumidifier."},
   {"slug": "winter-garden-jobs-hedges-stumps-and-logs", "brief": "Why late autumn and winter suit hedge cutting (nesting birds law, check dates), stump grinding, log splitting, chipping prunings. Link hedge-trimmer, stump-grinder, log-splitter, wood-chipper."},
@@ -27,5 +25,5 @@
   {"slug": "hiring-a-tile-saw-or-tile-cutter", "brief": "Manual cutter versus wet saw, large format tiles, dust. Link tile-cutter, tile-saw."},
   {"slug": "drilling-holes-in-concrete-sds-or-core-drill", "brief": "SDS sizes, core drill for pipes and flues, water feed, rebar. Link sds-drill, core-drill."}
  ],
- "done": []
+ "done": ["clearing-snow-and-ice-from-a-drive-or-site", "pumping-out-a-flooded-cellar-or-garden"]
 }
