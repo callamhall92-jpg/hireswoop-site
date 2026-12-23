@@ -29,7 +29,9 @@ _OUT = json.loads((ROOT / "data" / "outcodes.json").read_text())
 DISTRICTS, PLACES = _OUT["districts"], _OUT["places"]
 NEAR_MILES = 10          # a depot this close to a town is shown on that town's pages
 DELIVERY_CAP = 30         # a published delivery distance widens a depot's reach, up to this
-THIN_BELOW = 2           # a tool-in-town page goes to search engines once at least this many companies publish a price there
+FAR_MILES = 25           # where fewer than MIN_CHOICES companies near a town publish a price, the nearest ones up to this far are added and marked
+MIN_CHOICES = 3
+THIN_BELOW = 2           # a tool-in-town page goes to search engines once at least this many companies near the town publish a price
 SITEMAP_MAX = 40000      # addresses per sitemap file (the limit is 50,000)
 SEARCH_MILES = 20        # a postcode this close to a town we cover is sent to that town
 NOINDEX = '<meta name="robots" content="noindex">'
@@ -168,6 +170,7 @@ def typical_rates(rows: list[tuple[dict, dict]]) -> dict | None:
 
 
 TRADE = '<span class="pill">Trade account needed</span>'
+FURTHER = f'<span class="pill">Over {NEAR_MILES} miles away</span>'
 NO_VAT = '<span class="pill">VAT not stated</span>'
 
 
@@ -354,12 +357,18 @@ class Site:
         # reach[town][depot] = miles, for the town's own depots (0) and those close enough to serve it:
         # within NEAR_MILES, or within the distance the company says it delivers
         self.reach: dict[str, dict[str, float]] = {a: {} for a in {s["area"] for s in self.suppliers}}
+        self.far: dict[str, dict[str, float]] = {a: {} for a in self.reach}     # further out, up to FAR_MILES: only used where a town has too few choices
         for s in self.suppliers:
             self.reach[s["area"]][s["slug"]] = 0.0
             if s["slug"] in self.at:
                 for a, c in self.centre.items():
-                    if a != s["area"] and (d := miles(c, self.at[s["slug"]])) <= max(NEAR_MILES, min(self.delivers(s), DELIVERY_CAP)):
+                    if a == s["area"] or abs(c[0] - self.at[s["slug"]][0]) > 0.5:      # more than half a degree north or south is over 30 miles
+                        continue
+                    d = miles(c, self.at[s["slug"]])
+                    if d <= max(NEAR_MILES, min(self.delivers(s), DELIVERY_CAP)):
                         self.reach[a][s["slug"]] = d
+                    elif d <= FAR_MILES:
+                        self.far[a][s["slug"]] = d
         self.updated = str(data.get("updated") or datetime.date.today().isoformat())[:10]
         hooks = {k: cfg.get(k) for k in ("hit_url", "search_log_url", "out_url") if cfg.get(k)}
         self.hooks = f"<script>window.HS={json.dumps(hooks)}</script>" if hooks else ""
@@ -408,19 +417,36 @@ class Site:
                 key = s.get("chain") or s["name"].strip().lower()
                 if key not in nearest or (order(p)[0], self.reach[area][s["slug"]]) < (order(nearest[key][1])[0], self.reach[area][nearest[key][0]["slug"]]):
                     nearest[key] = (s, p)
+            # Too few choices near the town: add the nearest companies further out, one depot each, closest first. They are marked as further away.
+            if len(nearest) < MIN_CHOICES and self.far.get(area):
+                extra: dict[str, tuple[dict, dict]] = {}
+                for s in sorted((s for s in self.suppliers if s["slug"] in self.far[area]), key=lambda s: self.far[area][s["slug"]]):
+                    key = s.get("chain") or s["name"].strip().lower()
+                    if key in nearest or key in extra:
+                        continue
+                    p = next((p for p in s.get("prices") or [] if p.get("tool") == tool and shown(p)), None)
+                    if p:
+                        extra[key] = (s, p)
+                    if len(nearest) + len(extra) >= MIN_CHOICES:
+                        break
+                nearest.update(extra)
             rows = list(nearest.values())
-        return sorted(rows, key=lambda r: (bool(r[0].get("vat_not_stated")), order(r[1])))      # prices whose VAT basis is unknown cannot be ranked against the rest
+        # Companies near the town come first; prices whose VAT basis is unknown cannot be ranked against the rest.
+        return sorted(rows, key=lambda r: (self.is_far(area, r[0]), bool(r[0].get("vat_not_stated")), order(r[1])))
+
+    def is_far(self, area: str | None, s: dict) -> bool:
+        return bool(area) and s["slug"] not in self.reach.get(area, {}) and s["slug"] in self.far.get(area, {})
 
     def unpriced_for(self, cat: str, tool: str, area: str) -> list[dict]:
         priced = {s["slug"] for s, _ in self.prices_for(tool, area)}
         return [s for s in self.suppliers if s["area"] == area and cat in (s.get("categories") or []) and s["slug"] not in priced]
 
     def away(self, area: str | None, s: dict) -> str:
-        d = self.reach.get(area or "", {}).get(s["slug"], 0)
+        d = self.reach.get(area or "", {}).get(s["slug"]) or self.far.get(area or "", {}).get(s["slug"], 0)
         if not d:
             return ""
         far = f"about {max(1, round(d))} {'mile' if round(d) <= 1 else 'miles'} away"
-        return far + (", delivers here" if d > NEAR_MILES else "")
+        return far + (", delivers here" if d > NEAR_MILES and not self.is_far(area, s) else "")
 
     def compare(self, tool: dict, rows: list[tuple[dict, dict]], unpriced: list[dict], heading: str, area: str | None = None) -> str:
         out = [f'<div class="demo demo-wide"><div class="demo-head"><strong>{e(heading)}</strong></div>',
@@ -428,6 +454,7 @@ class Site:
         for i, (s, p) in enumerate(rows):
             best = ' <span class="pill pill-good">Lowest day price</span>' if (i == 0 and money(p.get("day")) and not s.get("vat_not_stated")
                                                                                    and sum(1 for t, q in rows if money(q.get("day")) and not t.get("vat_not_stated")) > 1) else ""
+            best += f" {FURTHER}" if self.is_far(area, s) else ""
             best += f" {TRADE}" if s.get("trade_only") else ""
             best += f" {NO_VAT}" if s.get("vat_not_stated") else ""
             checked = f"Checked {nice_date(p.get('checked'))}" if nice_date(p.get("checked")) else ""
@@ -438,7 +465,11 @@ class Site:
         for s in unpriced:
             out.append(f'<div class="row"><div class="name">{e(s["name"])}<small>{e(s.get("town"))}</small></div><div class="none">Contact for a quote</div>'
                        f'<div class="act"><a class="btn" href="/request-a-quote/?tool={e(tool["name"])}">Request a quote</a></div></div>')
-        foot = "Prices include VAT. Delivery and extras are charged by the hire company; confirm the full price before you commit."
+        foot = ""
+        if any(self.is_far(area, s) for s, _ in rows):
+            foot = (f"Fewer than {MIN_CHOICES} hire companies near here publish a price for this, so the nearest ones further out are included and marked. "
+                    "Ask whether they deliver to you and what it costs. ")
+        foot += "Prices include VAT. Delivery and extras are charged by the hire company; confirm the full price before you commit."
         if any(not money(p.get("day")) and money(p.get("from")) for _, p in rows):
             foot += " A \"from\" price is the company's lowest published rate for the tool; it does not say what hire period it covers."
         if any(s.get("vat_not_stated") for s, _ in rows):
@@ -530,17 +561,19 @@ class Site:
             apath = f"{path}{a}/"
             nav2, ld2 = crumbs(cfg, [("Home", "/"), (c["name"], f'/hire/{c["slug"]}/'), (t["name"], path), (area["name"], apath)])
             local = self.prices_for(t["slug"], a)
-            around = any(self.reach[a][s["slug"]] for s, _ in local)
+            near = [r for r in local if not self.is_far(a, r[0])]
+            around = any(self.reach[a].get(s["slug"]) or self.is_far(a, s) for s, _ in local)
             unpriced = self.unpriced_for(c["slug"], t["slug"], a)
             table = self.compare(t, local, unpriced, f'Hire companies in {"and around " if around else ""}{area["name"]}', a)
             # A page with one company on it is the same page in every town: offer search engines only those with a real choice.
-            choice = len(local) >= THIN_BELOW          # companies with a price here; "contact for a quote" listings alone don't make a comparison
-            self.mix[(min(len(local), 3), min(len(unpriced), 3))] += 1
+            # Companies with a price near here; "contact for a quote" listings and companies brought in from further out don't make a local comparison.
+            choice = len(near) >= THIN_BELOW
+            self.mix[(min(len(near), 3), min(len(unpriced), 3))] += 1
             offer = price_ld(f'{t["name"]} hire in {area["name"]}', cfg["site_url"] + apath, [r for r in local if not r[0].get("vat_not_stated")], t.get("desc")) if choice else ""
             low = "" if local[0][0].get("vat_not_stated") else money(local[0][1].get("day"))
             title = f'{t["name"]} hire in {area["name"]} from {low} a day | Hireswoop' if low else f'{t["name"]} hire in {area["name"]}: compare prices | Hireswoop'
             self.write(apath, title,
-                       f'Compare {t["name"].lower()} hire in {"and around " if around else ""}{area["name"]}: {len(local)} {"price" if len(local) == 1 else "prices"} from local hire companies'
+                       f'Compare {t["name"].lower()} hire in {"and around " if around else ""}{area["name"]}: {len(local)} {"price" if len(local) == 1 else "prices"} from {"local " if len(near) == len(local) else ""}hire companies'
                        + (f', from {low} a day including VAT.' if low else '.'),
                        f'<main id="main" class="wrap page">{nav2}<div class="tool-head">{art(t["slug"], 96)}<div><h1>{e(t["name"])} hire in {e(area["name"])}</h1><p class="lede">{e(t["desc"])}</p></div></div>{table}'
                        f'<div class="doc doc-in"><h2>Before you hire</h2><ul>{checks}</ul></div>{cta_box(t["name"])}'
@@ -728,6 +761,13 @@ class Site:
         by_slug = {s["slug"]: s for s in self.suppliers}
         pairs = sorted({f'{p.get("tool")}|{a}' for a, depots in self.reach.items() for d in depots for p in by_slug[d].get("prices") or []
                         if shown(p) and p.get("tool") in TOOLS})
+        # Which tools have a comparison page in each town: one bit per tool in catalogue order, four to a hex digit. A list of pairs ran to megabytes.
+        order_of = {slug: i for i, slug in enumerate(t["slug"] for c in CATALOGUE for t in c["tools"])}
+        has: dict[str, str] = {}
+        for pair in pairs:
+            tool, area = pair.split("|")
+            has.setdefault(area, [0] * (len(order_of) // 4 + 1))[order_of[tool] // 4] |= 1 << (order_of[tool] % 4)
+        has = {a: "".join("%x" % d for d in digits) for a, digits in has.items()}
         # Any postcode district close to a town we cover is sent to the nearest one, so a search works where we have no depot in the district itself.
         near = {}
         for code, pt in DISTRICTS.items():
@@ -738,7 +778,7 @@ class Site:
         index = {"tools": [{"n": t["name"], "u": f'/hire/{c["slug"]}/{t["slug"]}/', "s": t["slug"], "k": t.get("also") or []} for c in CATALOGUE for t in c["tools"]],
                  "cats": [{"n": c["name"], "u": f'/hire/{c["slug"]}/'} for c in CATALOGUE],
                  "areas": [{"n": a["name"], "s": a["slug"], "d": a.get("districts") or [], "c": [round(x, 3) for x in self.centre[a["slug"]]]}
-                           for a in self.live_areas() if a["slug"] in self.centre], "pairs": pairs, "near": near, "places": places}
+                           for a in self.live_areas() if a["slug"] in self.centre], "has": has, "near": near, "places": places}
         (self.out / "search.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")))
         priced = sum(1 for s in self.suppliers if any(shown(p) for p in s.get("prices") or []))
         counts = (f"- Hire companies listed on {nice_date(self.updated)}: {len(self.suppliers):,} across {len(self.live_areas()):,} areas; {priced:,} publish prices\n"

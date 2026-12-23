@@ -15,6 +15,12 @@ def make(tmp_path, data=None, **cfg):
     return site, tmp_path / "dist"
 
 
+def has(ix, tool, area):
+    """Reads the search index the way search.js does: one bit per tool, in the order of ix["tools"], four to a hex digit."""
+    at = [t["s"] for t in ix["tools"]].index(tool)
+    return bool(int((ix["has"].get(area) or "")[at >> 2:(at >> 2) + 1] or "0", 16) >> (at & 3) & 1)
+
+
 def read(out, path):
     return (out / path.strip("/") / "index.html").read_text() if not path.endswith(".html") else (out / path.strip("/")).read_text()
 
@@ -116,7 +122,7 @@ def test_private_pages_are_never_indexed_measured_or_in_the_sitemap(tmp_path):
 def test_search_index_and_llms(tmp_path):
     _, out = make(tmp_path)
     ix = json.loads((out / "search.json").read_text())
-    assert len(ix["tools"]) == len(build.TOOLS) and "mini-digger|tonbridge" in ix["pairs"] and "not-a-tool|maidstone" not in ix["pairs"]
+    assert len(ix["tools"]) == len(build.TOOLS) and has(ix, "mini-digger", "tonbridge") and not has(ix, "floor-sander", "nowhere") and "pairs" not in ix
     assert {a["s"] for a in ix["areas"]} == {"tonbridge", "maidstone"}
     llms = (out / "llms.txt").read_text()
     assert "Hire companies listed on 10 January 2027: 4 across 2 areas; 3 publish prices" in llms and "/hire/cleaning/" in llms
@@ -184,7 +190,7 @@ def test_a_depot_in_the_next_town_shows_on_this_towns_pages_with_its_distance(tm
     area = read(out, "/tool-hire/tonbridge/")
     assert "Also near Tonbridge" in area and "Close Hire" in area and "Far Hire" not in area
     index = json.loads((out / "search.json").read_text())
-    assert "wood-chipper|tonbridge" in index["pairs"] and index["near"]["TN12"] in ("tonbridge", "sevenoaks") and "BT1" not in index["near"]
+    assert has(index, "wood-chipper", "tonbridge") and index["near"]["TN12"] in ("tonbridge", "sevenoaks") and "BT1" not in index["near"]
     assert build.miles([51.19, 0.277], [51.276, 0.185]) < 8
 
 
@@ -308,3 +314,26 @@ def test_hire_or_buy_page_uses_only_prices_we_hold(tmp_path):
 def test_no_hire_or_buy_page_without_enough_prices(tmp_path):
     site, out = make(tmp_path, data={})
     assert not (out / "hire-or-buy").exists() and "/hire-or-buy/" not in read(out, "/")
+
+
+def test_a_town_short_of_choices_borrows_the_nearest_companies_further_out_and_marks_them(tmp_path):
+    area = lambda slug, name, d: {"slug": slug, "name": name, "districts": [d]}
+    depot = lambda name, town, lat, lng, day: {"slug": f"{name}-{town}".lower().replace(" ", "-"), "name": name, "area": town.lower(), "town": town,
+                                                "postcode": "ZZ1 1ZZ", "lat": lat, "lng": lng, "prices": [{"tool": "wood-chipper", "day": day}]}
+    home = depot("Home Hire", "Tonbridge", 51.19, 0.277, 95)
+    out15 = depot("Fifteen Hire", "Maidstone", 51.27, 0.60, 60)          # about 15 miles east: cheaper, but further away
+    out20 = depot("Twenty Hire", "Ashford", 51.15, 0.74, 70)             # about 20 miles
+    out24 = depot("Twentyfour Hire", "Wye", 51.18, 0.83, 50)             # about 24 miles: a third choice is already found, so it is left out
+    leeds = depot("Leeds Hire", "Leeds", 53.80, -1.55, 40)
+    areas = [area("tonbridge", "Tonbridge", "TN9"), area("maidstone", "Maidstone", "ME14"), area("ashford", "Ashford", "TN23"), area("wye", "Wye", "TN25"), area("leeds", "Leeds", "LS1")]
+    site, out = make(tmp_path, data={"updated": "2026-12-23", "areas": areas, "suppliers": [home, out15, out20, out24, leeds]})
+    page = read(out, "/hire/garden-and-landscaping/wood-chipper/tonbridge/")
+    assert [n for n in ("Home Hire", "Fifteen Hire", "Twenty Hire", "Twentyfour Hire", "Leeds Hire") if n in page] == ["Home Hire", "Fifteen Hire", "Twenty Hire"]
+    assert page.index("Home Hire") < page.index("Fifteen Hire") < page.index("Twenty Hire")          # near first, whatever the price
+    assert page.count("Over 10 miles away") == 2 and "about 15 miles away" in page and "nearest ones further out are included" in page
+    assert "/hire/garden-and-landscaping/wood-chipper/tonbridge/" not in site.paths                   # one company nearby is still too thin for search engines
+    # A town with three choices nearby borrows nothing.
+    more = [depot("Second Hire", "Tonbridge", 51.20, 0.28, 80), depot("Third Hire", "Tonbridge", 51.18, 0.27, 85)]
+    site, out = make(tmp_path / "b", data={"updated": "2026-12-23", "areas": areas, "suppliers": [home, out15, out20, leeds] + more})
+    page = read(out, "/hire/garden-and-landscaping/wood-chipper/tonbridge/")
+    assert "Fifteen Hire" not in page and "Over 10 miles away" not in page and "/hire/garden-and-landscaping/wood-chipper/tonbridge/" in site.paths

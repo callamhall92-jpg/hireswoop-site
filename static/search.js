@@ -32,7 +32,9 @@
       var slug = (d && ix.near && ix.near[d]) || (ix.places && ix.places[place]);
       if (slug) ix.areas.forEach(function (a) { if (a.s === slug) area = a; });
     }
-    var found = !!(top && area && ix.pairs.indexOf(top.s + "|" + area.s) > -1);
+    // ix.has holds, for each town, one bit per tool (in the order of ix.tools, four to a hex digit): set when that town has a comparison for it.
+    var bits = top && area && ix.has ? ix.has[area.s] : "", at = top ? ix.tools.indexOf(top) : -1;
+    var found = !!(bits && at > -1 && (parseInt(bits.charAt(at >> 2) || "0", 16) >> (at & 3)) & 1);
     try {
       var hooks = window.HS || {}, team = localStorage.getItem("hs_team") === "1";
       if (hooks.search_log_url && !team && navigator.sendBeacon) {
