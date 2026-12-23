@@ -155,6 +155,18 @@ def cost_guide(name: str, rows: list[tuple[dict, dict]], updated: str) -> tuple[
     return html, faqs
 
 
+def typical_rates(rows: list[tuple[dict, dict]]) -> dict | None:
+    """The middle published price for a tool, one price per company (a chain's depots count once). Needs three companies with a day rate."""
+    per_co: dict[str, dict] = {}
+    for s, p in rows:
+        per_co.setdefault(s.get("chain") or s["name"].strip().lower(), p)
+    got = {k: [float(p[k]) for p in per_co.values() if money(p.get(k))] for k in ("day", "weekend", "week")}
+    if len(got["day"]) < 3:
+        return None
+    return {"day": round(median(got["day"])), "n": len(got["day"]),
+            **{k: round(median(got[k])) if len(got[k]) >= 3 else None for k in ("weekend", "week")}}
+
+
 TRADE = '<span class="pill">Trade account needed</span>'
 NO_VAT = '<span class="pill">VAT not stated</span>'
 
@@ -351,6 +363,12 @@ class Site:
         self.updated = str(data.get("updated") or datetime.date.today().isoformat())[:10]
         hooks = {k: cfg.get(k) for k in ("hit_url", "search_log_url", "out_url") if cfg.get(k)}
         self.hooks = f"<script>window.HS={json.dumps(hooks)}</script>" if hooks else ""
+        # Typical hire prices per tool, from prices whose VAT basis is known: these feed the hire-or-buy calculator.
+        self.rates: dict[str, dict] = {}
+        for slug in TOOLS:
+            r = typical_rates([(s, p) for s, p in self.prices_for(slug) if not s.get("vat_not_stated")])
+            if r:
+                self.rates[slug] = r
 
     def write(self, path: str, title: str, description: str, body: str, head_extra: str = "", private: bool = False, index: bool = True) -> None:
         """private pages (forms, search results, errors) are never indexed, measured or put in the sitemap.
@@ -361,7 +379,8 @@ class Site:
         areas = '<a href="/tool-hire/">Areas</a>' if self.suppliers else ""
         text = Template(self.base).substitute(
             title=e(title), description=e(description), canonical=self.cfg["site_url"] + path, head_extra=head, body=body,
-            email=e(self.cfg["contact_email"]), analytics=analytics(self.cfg, head, private), nav_extra=guides, foot_extra=areas + guides)
+            email=e(self.cfg["contact_email"]), analytics=analytics(self.cfg, head, private), nav_extra=guides,
+            foot_extra=areas + guides + ('<a href="/hire-or-buy/">Hire or buy</a>' if self.rates else ""))
         target = self.out / path.lstrip("/")
         if path.endswith("/"):
             target = target / "index.html"
@@ -484,6 +503,8 @@ class Site:
                      f'across the {len(known)} prices we hold. Checked {nice_date(self.updated)}.</p>')
         costs, qa = cost_guide(t["name"], known, self.updated)
         self.cost_guides += bool(costs)
+        if costs and t["slug"] in self.rates:
+            costs += f'<p><a href="/hire-or-buy/?tool={t["slug"]}">Hire or buy a {e(t["name"].lower())}: work out which is cheaper</a></p>'
         if qa:
             self.typical[t["slug"]] = (qa[0][1].split("about ", 1)[1].split(" including VAT")[0], path)
         offer = price_ld(f'{t["name"]} hire', cfg["site_url"] + path, known, t.get("desc"))
@@ -650,6 +671,42 @@ class Site:
                   "mainEntityOfPage": f'{cfg["site_url"]}/guides/{g["slug"]}/'}
             self.write(f'/guides/{g["slug"]}/', f'{g["title"]} | Hireswoop', g["description"], body, json_ld(ld))
 
+    def hire_or_buy_page(self) -> None:
+        """A calculator that sets the typical hire price we hold against what the visitor would pay to buy. We never state a purchase price ourselves."""
+        if not self.rates:
+            return
+        tools = sorted(((TOOLS[slug][1]["name"], slug, TOOLS[slug][0]["slug"], r) for slug, r in self.rates.items()), key=lambda x: x[0].lower())
+        options = "".join(f'<option value="{slug}">{e(name)}</option>' for name, slug, _, _ in tools)
+        rows = "".join(f'<tr><td><a href="/hire/{cat}/{slug}/">{e(name)}</a></td><td>{money(r["day"])}</td><td>{money(r["week"]) or "&ndash;"}</td><td>{r["n"]}</td></tr>'
+                       for name, slug, cat, r in tools)
+        data = json.dumps({slug: {"n": name, "d": r["day"], "w": r["week"], "c": r["n"]} for name, slug, _, r in tools}, separators=(",", ":")).replace("</", "<\\/")
+        body = (
+            '<main id="main" class="wrap doc"><h1>Hire or buy: which is cheaper?</h1>'
+            f'<p class="lede">Pick a tool, enter what it would cost you to buy and how many days you expect to use it. '
+            f'We set that against the typical hire price from hire companies\' own published rates, for {len(tools)} tools.</p>'
+            '<form class="form" id="hb" novalidate>'
+            f'<label for="hb-tool">Tool</label><select id="hb-tool" name="tool">{options}</select>'
+            '<div class="two"><div><label for="hb-buy">Price to buy it (&pound;)</label><input id="hb-buy" name="buy" type="number" inputmode="decimal" min="0" step="1"></div>'
+            '<div><label for="hb-days">Days you expect to use it</label><input id="hb-days" name="days" type="number" inputmode="numeric" min="1" step="1"></div></div>'
+            '<label for="hb-sell">What you could sell it for afterwards (&pound;) <span class="opt">optional</span></label>'
+            '<input id="hb-sell" name="sell" type="number" inputmode="decimal" min="0" step="1"></form>'
+            '<div class="note" id="hb-out" aria-live="polite"><p>Enter a purchase price and the number of days to see the comparison.</p></div>'
+            '<noscript><p class="fine">The calculator needs JavaScript. The typical hire prices it uses are in the table below.</p></noscript>'
+            '<p class="fine">Hire costs use the typical day rate, and the typical week rate where a full week works out cheaper. A week rate only applies when the days fall within one hire. '
+            'Enter a purchase price you have seen for the make and model you would buy: we do not estimate what tools cost to buy.</p>'
+            '<h2>What the sums leave out</h2><ul>'
+            '<li><strong>Hire extras.</strong> Delivery and collection, damage waiver, a deposit, fuel, and consumables such as blades, discs or sanding sheets. Ask for the total before you book.</li>'
+            '<li><strong>Owning extras.</strong> Servicing, repairs and replacement parts, somewhere dry and secure to keep it, and a way to move it.</li>'
+            '<li><strong>Breakdowns.</strong> A hire company services its kit between hires and will usually swap a machine that fails. With your own, the repair and the lost time are yours.</li>'
+            '<li><strong>How the days fall.</strong> Ten days in one stretch is one or two week rates. Ten separate days over three years is ten day rates, and may be ten deliveries.</li>'
+            '<li><strong>The right size for each job.</strong> Hiring lets you take a bigger or smaller machine next time. Buying fixes the choice.</li></ul>'
+            '<h2>Typical hire prices</h2>'
+            f'<table class="costs"><thead><tr><th>Tool</th><th>Typical day</th><th>Typical week</th><th>Companies</th></tr></thead><tbody>{rows}</tbody></table>'
+            f'<p class="fine">Prices include VAT. Each is the middle price across the hire companies shown, one price per company, taken from each company\'s own website. Checked {nice_date(self.updated)}.</p>'
+            f'{cta_box()}</main><script type="application/json" id="hb-data">{data}</script><script src="/calc.js" defer></script>')
+        self.write("/hire-or-buy/", "Hire or buy calculator: which is cheaper? | Hireswoop",
+                   f"Work out whether to hire or buy a tool. Compare your purchase price with typical UK hire prices for {len(tools)} tools, from hire companies' published rates.", body)
+
     def machine_files(self) -> None:
         cfg, site = self.cfg, self.cfg["site_url"]
         def urlset(paths: list[str]) -> str:
@@ -698,6 +755,7 @@ class Site:
             f"- Contact: {cfg['contact_email']}\n\n## Pages\n\n"
             f"- [Home]({site}/): search by tool and postcode or town\n- [Browse tools]({site}/hire/): every category and tool\n"
             + (f"- [Areas]({site}/tool-hire/): hire companies by town\n" if self.suppliers else "")
+            + (f"- [Hire or buy calculator]({site}/hire-or-buy/): typical day and week hire prices by tool, set against a purchase price\n" if self.rates else "")
             + f"- [How it works]({site}/how-it-works/): where listings and prices come from and how results are ordered\n"
             f"- [For hire companies]({site}/for-hire-companies/): the listing options and what each costs\n"
             + "".join(f"- [{c['name']} hire]({site}/hire/{c['slug']}/): {c['blurb']}\n" for c in CATALOGUE)
@@ -716,6 +774,7 @@ class Site:
         self.area_pages()
         self.supplier_pages()
         self.guide_pages()
+        self.hire_or_buy_page()
         self.simple_pages()
         self.machine_files()
 

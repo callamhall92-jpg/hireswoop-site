@@ -284,3 +284,27 @@ def test_cost_guide_counts_each_company_once_and_needs_three():
     assert "How much does mini digger hire cost?" in html and len(qa) == 2
     assert "£50" in qa[0][1] and "3 hire companies" in qa[0][1]
     assert b.cost_guide("Mini digger", rows[:2], "2026-12-18") == ("", [])
+
+
+def test_typical_rates_count_each_company_once_and_need_three():
+    mk = lambda name, day, week=None, chain=None: ({"name": name, "slug": name, "chain": chain}, {"day": day, "week": week})
+    rows = [mk("a", 40, 120), mk("b", 50, 150), mk("c", 60, 180, "TP"), mk("d", 70, None, "TP")]   # c and d are one chain
+    assert build.typical_rates(rows) == {"day": 50, "n": 3, "weekend": None, "week": 150}
+    assert build.typical_rates(rows[:2]) is None
+
+
+def test_hire_or_buy_page_uses_only_prices_we_hold(tmp_path):
+    site, out = make(tmp_path)
+    page = read(out, "/hire-or-buy/")
+    data = json.loads(re.search(r'<script type="application/json" id="hb-data">(.*?)</script>', page).group(1))
+    assert set(data) == set(site.rates) and "mini-digger" in data
+    assert data["mini-digger"]["d"] == site.rates["mini-digger"]["day"] and data["mini-digger"]["c"] >= 3
+    assert "we do not estimate what tools cost to buy" in page and 'src="/calc.js' in page
+    assert "/hire-or-buy/" in site.paths and "/hire-or-buy/" in (out / "llms.txt").read_text()
+    assert '/hire-or-buy/?tool=mini-digger' in read(out, "/hire/diggers-and-excavators/mini-digger/")
+    assert "/hire-or-buy/" in read(out, "/")                                   # footer link
+
+
+def test_no_hire_or_buy_page_without_enough_prices(tmp_path):
+    site, out = make(tmp_path, data={})
+    assert not (out / "hire-or-buy").exists() and "/hire-or-buy/" not in read(out, "/")
