@@ -1,29 +1,221 @@
 {
  "why": "Callam 18 Dec 2026: 25 new guides, about 5 a week, seasonal first. Write them in order; the writer task removes nothing from this list, it moves each slug it publishes to done.",
  "todo": [
-  {"slug": "heating-a-workshop-garage-or-site-in-winter", "brief": "Space heater versus fan heater, ventilation and carbon monoxide with fuel heaters, power supply sizing, condensation and why a dehumidifier helps. Link space-heater, fan-heater, dehumidifier."},
-  {"slug": "fixing-a-frozen-or-burst-pipe-what-to-hire", "brief": "Pipe freezer for working without draining, pressure tester after repair, drying out the damage, when to call a plumber. Link pipe-freezer, pressure-tester, air-mover, dehumidifier."},
-  {"slug": "winter-garden-jobs-hedges-stumps-and-logs", "brief": "Why late autumn and winter suit hedge cutting (nesting birds law, check dates), stump grinding, log splitting, chipping prunings. Link hedge-trimmer, stump-grinder, log-splitter, wood-chipper."},
-  {"slug": "hiring-a-wood-chipper-size-and-safety", "brief": "Branch capacity, petrol versus towed, PPE, feeding safely, noise and neighbours. Link wood-chipper."},
-  {"slug": "removing-a-tree-stump", "brief": "Grind, dig or treat: stump grinder sizes and access widths, buried services, what is left behind. Link stump-grinder, cable-detector, micro-digger."},
-  {"slug": "which-wacker-plate-or-roller-for-a-patio-or-drive", "brief": "Plate sizes and weights, reversible plates, rollers for tarmac, rubber mats for block paving. Link wacker-plate, pedestrian-roller, trench-rammer."},
-  {"slug": "hiring-a-dumper-tracked-or-wheeled", "brief": "Tracked versus wheeled, high-tip, sizes against access, training and seat belts. Link tracked-dumper, one-tonne-dumper, three-tonne-dumper, skip-loading-dumper."},
-  {"slug": "mixing-concrete-on-site-mixer-or-ready-mix", "brief": "When a cement mixer is enough, volumes, when ready-mix or volumetric delivery is better, poker for slabs. Link cement-mixer, concrete-poker, power-float."},
-  {"slug": "stripping-wallpaper-steam-or-chemical", "brief": "Wallpaper steamer use, scoring, lining paper, plaster damage, artex warning (asbestos before 2000). Link wallpaper-stripper, artex-remover."},
-  {"slug": "spraying-paint-instead-of-rolling", "brief": "Airless sprayer sizes, masking time, overspray, which jobs it pays off on. Link paint-sprayer, dust-sheets-and-trestles."},
-  {"slug": "cutting-paving-slabs-and-blocks", "brief": "Disc cutter versus block splitter versus bench saw, silica dust law and water suppression, PPE. Link disc-cutter, block-splitter, masonry-bench-saw."},
-  {"slug": "finding-buried-cables-before-you-dig", "brief": "Cable avoidance tool (CAT and genny), training, HSG47 guidance, utility plans. Link cable-detector."},
-  {"slug": "pressure-washing-a-patio-drive-or-decking", "brief": "Pressure and flow, surface cleaner attachment, which surfaces it damages, run-off. Link pressure-washer, surface-cleaner."},
-  {"slug": "unblocking-a-drain-rods-jetter-or-camera", "brief": "Drain rods first, jetter when, camera survey to find the cause, when it is the water company's sewer. Link drain-rods, drain-jetter, drain-camera."},
-  {"slug": "hiring-a-plasterboard-lifter", "brief": "Ceilings single-handed, sizes, board weights, alternatives. Link plasterboard-lifter."},
-  {"slug": "lighting-a-site-or-an-outdoor-event", "brief": "LED site lights, lighting towers, festoon, balloon lights, power and fuel. Link led-site-light, lighting-tower, festoon-lighting, balloon-light."},
-  {"slug": "temporary-fencing-and-barriers-for-building-work", "brief": "When you need hoarding versus mesh panels, pedestrian barriers on the pavement, council licences. Link temporary-fencing, pedestrian-barrier, traffic-cones-and-signs, road-plate."},
-  {"slug": "hiring-a-welder-for-a-one-off-job", "brief": "MIG versus arc, power supply, gas, PPE, fire watch. Link mig-welder, arc-welder, welding-screen."},
-  {"slug": "aerating-and-scarifying-a-lawn", "brief": "When (spring, autumn), scarifier versus aerator, overseeding, what the lawn looks like after. Link lawn-scarifier, lawn-aerator, lawn-spreader."},
-  {"slug": "hiring-a-rotavator-to-break-up-ground", "brief": "Front versus rear tine, soil conditions, stones and roots, turf first. Link rotavator, turf-cutter."},
-  {"slug": "moving-heavy-items-pallet-truck-stair-climber-and-skates", "brief": "Pallet truck, stair climber, machine skates, toe jack, weights and floor loads. Link pallet-truck, stair-climber, machine-skates, toe-jack, sack-barrow."},
-  {"slug": "hiring-a-tile-saw-or-tile-cutter", "brief": "Manual cutter versus wet saw, large format tiles, dust. Link tile-cutter, tile-saw."},
-  {"slug": "drilling-holes-in-concrete-sds-or-core-drill", "brief": "SDS sizes, core drill for pipes and flues, water feed, rebar. Link sds-drill, core-drill."}
+  {
+   "slug": "heating-a-workshop-garage-or-site-in-winter",
+   "brief": "Space heater versus fan heater, ventilation and carbon monoxide with fuel heaters, power supply sizing, condensation and why a dehumidifier helps. Link space-heater, fan-heater, dehumidifier."
+  },
+  {
+   "slug": "fixing-a-frozen-or-burst-pipe-what-to-hire",
+   "brief": "Pipe freezer for working without draining, pressure tester after repair, drying out the damage, when to call a plumber. Link pipe-freezer, pressure-tester, air-mover, dehumidifier."
+  },
+  {
+   "slug": "winter-garden-jobs-hedges-stumps-and-logs",
+   "brief": "Why late autumn and winter suit hedge cutting (nesting birds law, check dates), stump grinding, log splitting, chipping prunings. Link hedge-trimmer, stump-grinder, log-splitter, wood-chipper."
+  },
+  {
+   "slug": "hiring-a-wood-chipper-size-and-safety",
+   "brief": "Branch capacity, petrol versus towed, PPE, feeding safely, noise and neighbours. Link wood-chipper."
+  },
+  {
+   "slug": "removing-a-tree-stump",
+   "brief": "Grind, dig or treat: stump grinder sizes and access widths, buried services, what is left behind. Link stump-grinder, cable-detector, micro-digger."
+  },
+  {
+   "slug": "which-wacker-plate-or-roller-for-a-patio-or-drive",
+   "brief": "Plate sizes and weights, reversible plates, rollers for tarmac, rubber mats for block paving. Link wacker-plate, pedestrian-roller, trench-rammer."
+  },
+  {
+   "slug": "hiring-a-dumper-tracked-or-wheeled",
+   "brief": "Tracked versus wheeled, high-tip, sizes against access, training and seat belts. Link tracked-dumper, one-tonne-dumper, three-tonne-dumper, skip-loading-dumper."
+  },
+  {
+   "slug": "mixing-concrete-on-site-mixer-or-ready-mix",
+   "brief": "When a cement mixer is enough, volumes, when ready-mix or volumetric delivery is better, poker for slabs. Link cement-mixer, concrete-poker, power-float."
+  },
+  {
+   "slug": "stripping-wallpaper-steam-or-chemical",
+   "brief": "Wallpaper steamer use, scoring, lining paper, plaster damage, artex warning (asbestos before 2000). Link wallpaper-stripper, artex-remover."
+  },
+  {
+   "slug": "spraying-paint-instead-of-rolling",
+   "brief": "Airless sprayer sizes, masking time, overspray, which jobs it pays off on. Link paint-sprayer, dust-sheets-and-trestles."
+  },
+  {
+   "slug": "cutting-paving-slabs-and-blocks",
+   "brief": "Disc cutter versus block splitter versus bench saw, silica dust law and water suppression, PPE. Link disc-cutter, block-splitter, masonry-bench-saw."
+  },
+  {
+   "slug": "finding-buried-cables-before-you-dig",
+   "brief": "Cable avoidance tool (CAT and genny), training, HSG47 guidance, utility plans. Link cable-detector."
+  },
+  {
+   "slug": "pressure-washing-a-patio-drive-or-decking",
+   "brief": "Pressure and flow, surface cleaner attachment, which surfaces it damages, run-off. Link pressure-washer, surface-cleaner."
+  },
+  {
+   "slug": "unblocking-a-drain-rods-jetter-or-camera",
+   "brief": "Drain rods first, jetter when, camera survey to find the cause, when it is the water company's sewer. Link drain-rods, drain-jetter, drain-camera."
+  },
+  {
+   "slug": "hiring-a-plasterboard-lifter",
+   "brief": "Ceilings single-handed, sizes, board weights, alternatives. Link plasterboard-lifter."
+  },
+  {
+   "slug": "lighting-a-site-or-an-outdoor-event",
+   "brief": "LED site lights, lighting towers, festoon, balloon lights, power and fuel. Link led-site-light, lighting-tower, festoon-lighting, balloon-light."
+  },
+  {
+   "slug": "temporary-fencing-and-barriers-for-building-work",
+   "brief": "When you need hoarding versus mesh panels, pedestrian barriers on the pavement, council licences. Link temporary-fencing, pedestrian-barrier, traffic-cones-and-signs, road-plate."
+  },
+  {
+   "slug": "hiring-a-welder-for-a-one-off-job",
+   "brief": "MIG versus arc, power supply, gas, PPE, fire watch. Link mig-welder, arc-welder, welding-screen."
+  },
+  {
+   "slug": "aerating-and-scarifying-a-lawn",
+   "brief": "When (spring, autumn), scarifier versus aerator, overseeding, what the lawn looks like after. Link lawn-scarifier, lawn-aerator, lawn-spreader."
+  },
+  {
+   "slug": "hiring-a-rotavator-to-break-up-ground",
+   "brief": "Front versus rear tine, soil conditions, stones and roots, turf first. Link rotavator, turf-cutter."
+  },
+  {
+   "slug": "moving-heavy-items-pallet-truck-stair-climber-and-skates",
+   "brief": "Pallet truck, stair climber, machine skates, toe jack, weights and floor loads. Link pallet-truck, stair-climber, machine-skates, toe-jack, sack-barrow."
+  },
+  {
+   "slug": "hiring-a-tile-saw-or-tile-cutter",
+   "brief": "Manual cutter versus wet saw, large format tiles, dust. Link tile-cutter, tile-saw."
+  },
+  {
+   "slug": "drilling-holes-in-concrete-sds-or-core-drill",
+   "brief": "SDS sizes, core drill for pipes and flues, water feed, rebar. Link sds-drill, core-drill."
+  },
+  {
+   "slug": "micro-mini-or-midi-digger-which-size",
+   "brief": "How the three sizes differ in digging depth, width and weight, what fits through a garden gate, what each can lift, and when the bigger machine is quicker and cheaper overall. Link micro-digger, mini-digger, midi-digger."
+  },
+  {
+   "slug": "digger-attachments-breaker-and-auger",
+   "brief": "What a breaker attachment and a post hole auger do on a mini digger, checking the attachment fits the machine you are hiring, and when the attachment beats a hand-held tool. Link digger-breaker-attachment, post-hole-auger, mini-digger."
+  },
+  {
+   "slug": "putting-in-fence-posts",
+   "brief": "Digging post holes by hand, with a post hole digger or with an auger, driving posts with a rammer, depth and spacing, and setting posts in concrete. Link post-hole-digger, post-rammer, post-hole-auger, cement-mixer."
+  },
+  {
+   "slug": "lifting-and-relaying-a-lawn",
+   "brief": "Lifting old turf with a turf cutter, preparing and levelling the bed, rolling, and the best time of year to lay turf. Link turf-cutter, garden-roller, lawn-spreader, rotavator."
+  },
+  {
+   "slug": "cutting-rough-grass-and-paddocks",
+   "brief": "Why a lawn mower will not do it, flail mower versus brush cutter, slopes and hidden debris, and what to wear. Link flail-mower, brush-cutter, lawn-mower."
+  },
+  {
+   "slug": "fitting-kitchen-worktops",
+   "brief": "Cutting worktop joints with a jig and router, cut-outs for sinks and hobs, which cutters you need and common mistakes. Link worktop-jig, router, jigsaw."
+  },
+  {
+   "slug": "laying-laminate-or-engineered-wood-flooring",
+   "brief": "The saws that make the job quick, trimming doors and frames to slide boards under, and cramping boards tight. Link mitre-saw, jigsaw, door-trimming-saw, floorboard-cramp."
+  },
+  {
+   "slug": "hanging-and-trimming-doors",
+   "brief": "Planing a door to fit, trimming the bottom in place after new flooring, and cutting hinge recesses with a router. Link power-planer, door-trimming-saw, router."
+  },
+  {
+   "slug": "lifting-old-floor-tiles-vinyl-and-adhesive",
+   "brief": "Floor stripper versus breaker for tiles, getting adhesive and screed residue off, and controlling dust. Mention that old floor tiles and adhesive can contain asbestos and when to stop and test. Link floor-stripper, floor-grinder, dust-extractor."
+  },
+  {
+   "slug": "grinding-and-levelling-a-concrete-floor",
+   "brief": "When to grind and when to plane, preparing a floor for a new covering, dust extraction and why it matters. Link floor-grinder, floor-planer, dust-extractor."
+  },
+  {
+   "slug": "finishing-a-concrete-slab",
+   "brief": "Using a poker to remove air, floating by hand with a bull float, when a power float is worth it and how long to wait before using one. Link concrete-poker, bull-float, power-float."
+  },
+  {
+   "slug": "chasing-walls-for-cables-and-pipes",
+   "brief": "Wall chaser versus hammer and bolster, depth limits for chases in walls, dust control and making good. Link wall-chaser, dust-extractor, sds-drill."
+  },
+  {
+   "slug": "removing-artex-and-textured-ceilings",
+   "brief": "Steaming versus skimming over, and why textured coatings applied before 2000 must be tested for asbestos before any work. Link artex-remover, wallpaper-stripper."
+  },
+  {
+   "slug": "working-on-a-roof-safely",
+   "brief": "Roof ladders, securing an extension ladder, stabilisers, when a tower or scaffold is the right answer instead, and harnesses. Link roof-ladder, extension-ladder, ladder-stabiliser, safety-harness, scaffold-tower."
+  },
+  {
+   "slug": "working-over-stairs",
+   "brief": "Decorating a stairwell: combination ladders, a stair tower and podium steps compared, and what is safe on a staircase. Link stair-tower, combination-ladder, podium-steps."
+  },
+  {
+   "slug": "low-level-access-indoors",
+   "brief": "Podium steps, a push-around lift or a small scissor lift for ceilings, lighting and shop fitting; floor loading and doorway widths. Link podium-steps, push-around-lift, scissor-lift."
+  },
+  {
+   "slug": "propping-a-wall-with-acrow-props-and-strongboys",
+   "brief": "What props and strongboys do when an opening is made in a wall, why the design must come from a structural engineer, and how many are usually needed. Link acrow-prop, strongboy."
+  },
+  {
+   "slug": "getting-rubble-off-site",
+   "brief": "Rubbish chutes from upper floors, barrows and skip-loading dumpers, and planning the route to the skip. Link rubbish-chute, skip-loading-dumper, sack-barrow."
+  },
+  {
+   "slug": "setting-out-and-checking-levels",
+   "brief": "Laser level versus optical site level, what each is used for on a patio, extension or drainage run, and measuring long distances. Link laser-level, site-level, measuring-wheel."
+  },
+  {
+   "slug": "choosing-a-nail-gun",
+   "brief": "First fix, second fix and flooring nailers, gas, battery or air, and staples versus nails. Link nail-gun, floor-nailer, staple-gun."
+  },
+  {
+   "slug": "fixing-into-concrete-and-steel",
+   "brief": "Cartridge tools, SDS drilling for anchors and impact wrenches for bolts; who may use a cartridge tool and the safety rules. Link cartridge-fixing-tool, sds-drill, impact-wrench."
+  },
+  {
+   "slug": "which-trailer-to-hire",
+   "brief": "Plant, tipping, box, flatbed and car transporter trailers compared: what each carries, loading, and what to check with the hire company. Link plant-trailer, tipping-trailer, box-trailer, flatbed-trailer, car-transporter."
+  },
+  {
+   "slug": "toilets-and-storage-for-a-site-or-event",
+   "brief": "How many toilets a site or event needs, servicing, and secure storage for tools on site. Link chemical-toilet, site-box."
+  },
+  {
+   "slug": "cooling-a-room-in-hot-weather",
+   "brief": "Portable air conditioner versus fan, sizing for the room, venting the hot air and running costs. Link air-conditioner, cooling-fan."
+  },
+  {
+   "slug": "power-flushing-central-heating",
+   "brief": "What a power flush does, when a system needs one, doing it yourself versus a heating engineer, and freezing a pipe to work without draining down. Link power-flush, pipe-freezer."
+  },
+  {
+   "slug": "bending-cutting-and-threading-pipe",
+   "brief": "Copper and steel pipe: benders, cutters, threaders and a vice, and which jobs need which. Link pipe-bender, pipe-cutter, pipe-threader, pipe-vice."
+  },
+  {
+   "slug": "barriers-road-plates-and-cable-ramps",
+   "brief": "Keeping the public safe around works on a drive, path or pavement: barriers, signs, plates over trenches and ramps over cables, and when a permit is needed. Link pedestrian-barrier, road-plate, cable-ramp, traffic-cones-and-signs."
+  },
+  {
+   "slug": "cutting-and-drilling-steel",
+   "brief": "Chop saw, angle grinder and reciprocating saw for cutting, a magnetic drill for holes in beams, and the fire and eye risks. Link chop-saw, angle-grinder, reciprocating-saw, magnetic-drill."
+  },
+  {
+   "slug": "lifting-an-engine-or-a-heavy-load",
+   "brief": "Engine crane, chain hoist and material lift compared, safe working loads and what to fix a hoist to. Link engine-crane, chain-hoist, material-lift."
+  },
+  {
+   "slug": "laying-kerbs-and-heavy-paving",
+   "brief": "Kerb lifters and suction lifters, why they matter for your back, and working in pairs. Link kerb-lifter, suction-lifter, wacker-plate."
+  }
  ],
- "done": ["clearing-snow-and-ice-from-a-drive-or-site", "pumping-out-a-flooded-cellar-or-garden"]
+ "done": [
+  "clearing-snow-and-ice-from-a-drive-or-site",
+  "pumping-out-a-flooded-cellar-or-garden"
+ ]
 }
