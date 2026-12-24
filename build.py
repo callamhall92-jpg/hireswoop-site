@@ -999,7 +999,7 @@ class Site:
                        f'It needs at least three companies. Prices from hire companies\' own websites. Checked {when}.</p>'
                        '<h2>What this means when you hire</h2><ul>'
                        '<li>If a job might run into a second day, ask for the weekend rate before you book a single day.</li>'
-                       '<li>From about the third or fourth day, the week rate is usually cheaper than paying by the day.</li>'
+                       + (f'<li>Once a job runs past {int(median(wk))} {"day" if int(median(wk)) == 1 else "days"}, ask for the week rate: it is usually cheaper than paying by the day.</li>' if wk else "") +
                        '<li>What counts as a weekend varies: often Friday afternoon to Monday morning, but ask.</li></ul>'
                        f'<p>See <a href="/tool-hire-prices/">typical prices for every tool</a> or <a href="/project-costs/">what whole jobs cost</a>.</p>{cta_box()}</main>')
 
