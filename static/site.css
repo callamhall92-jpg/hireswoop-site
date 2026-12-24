@@ -222,3 +222,7 @@ h3{font-size:1.0625rem;letter-spacing:-.01em;line-height:1.3;font-weight:600}
 
 .costs .sub{display:block;font-size:.85rem;color:var(--muted);font-weight:400}
 ul.plain{list-style:none;padding:0}ul.plain li{padding:.6rem 0;border-bottom:1px solid var(--line,#e5e2dc)}ul.plain .sub{display:block;font-size:.9rem;color:var(--muted)}
+
+.costs input.days{width:4.2rem;padding:.3rem .4rem;font:inherit;border:1px solid var(--line,#d6d3cd);border-radius:6px}
+.scroll{overflow-x:auto}
+.scroll .costs{min-width:60rem}

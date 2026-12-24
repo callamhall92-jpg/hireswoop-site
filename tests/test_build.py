@@ -360,7 +360,7 @@ def test_price_index_and_project_costs_come_only_from_prices_we_hold(tmp_path):
     assert csv[0].startswith("category,tool,typical_day_gbp") and any(",Floor sander,50,,150,40,60,3," in line for line in csv) and len(csv) == 3
     assert '"@type": "Dataset"' in index and "/tool-hire-prices/" in site.paths
     page = read(out, "/project-costs/sand-a-wooden-floor/")
-    assert "£100" in page and "£68" in page and "<strong>£168</strong>" in page and "No typical price yet" in page and "Total for the tools priced" in page
+    assert "£100" in page and "£68" in page and '<strong id="pc-total">£168</strong>' in page and 'data-tool="floor-sander"' in page and "/project.js" in page and "No typical price yet" in page and "Total for the tools priced" in page
     assert "sand-a-wooden-floor" in read(out, "/project-costs/") and "lay-a-patio" not in read(out, "/project-costs/")   # a job with no priced tools gets no page
     assert not (out / "project-costs" / "lay-a-patio").exists() and "/project-costs/" in read(out, "/")
     for p in build.PROJECTS:
@@ -371,3 +371,38 @@ def test_price_index_and_project_costs_come_only_from_prices_we_hold(tmp_path):
 def test_a_week_figure_below_the_day_figure_is_left_out():
     mk = lambda name, day, week: ({"name": name, "slug": name}, {"day": day, "week": week})
     assert build.typical_rates([mk("a", 5, None), mk("b", 5, 4), mk("c", 6, 4), mk("d", 9, 3)])["week"] is None
+
+
+def test_regional_county_and_weekend_pages_need_enough_local_prices_and_are_linked(tmp_path, monkeypatch):
+    monkeypatch.setattr(build, "COUNTY_MIN_TOOLS", 3)
+    tools = ["floor-sander", "carpet-cleaner", "pressure-washer"]
+    def co(name, area, pc, lat, lng, day):
+        return {"slug": name.lower().replace(" ", "-"), "name": name, "area": area, "town": area.title(), "postcode": pc, "lat": lat, "lng": lng,
+                "prices": [{"tool": t, "day": day + i * 10, "weekend": (day + i * 10) * 1.5, "week": (day + i * 10) * 3} for i, t in enumerate(tools)]}
+    data = {"updated": "2026-12-24", "areas": [{"slug": "tonbridge", "name": "Tonbridge", "county": "Kent", "districts": ["TN9"]},
+                                                {"slug": "leeds", "name": "Leeds", "county": "West Yorkshire", "districts": ["LS1"]}],
+            "suppliers": [co("K One", "tonbridge", "TN9 1AA", 51.19, 0.277, 40), co("K Two", "tonbridge", "TN9 1AB", 51.20, 0.28, 50), co("K Three", "tonbridge", "TN9 1AC", 51.18, 0.27, 60),
+                          co("L One", "leeds", "LS1 1AA", 53.80, -1.55, 30), co("L Two", "leeds", "LS1 1AB", 53.81, -1.54, 34), co("L Three", "leeds", "LS1 1AC", 53.79, -1.56, 38)]}
+    site, out = make(tmp_path, data=data)
+    region = read(out, "/tool-hire-prices/by-region/")
+    assert "<th>South East</th>" in region and "<th>Yorkshire and the Humber</th>" in region and "<th>London</th>" not in region
+    assert "£50 a day in South East against £34 in Yorkshire and the Humber, 47% more" in region
+    kent = read(out, "/tool-hire-prices/kent/")
+    assert "Tool hire prices in Kent" in kent and "£11 more" in kent and '/tool-hire/tonbridge/' in kent and "Leeds" not in kent        # the UK middle of 30, 34, 38, 40, 50, 60 is 39; Kent is 50
+    weekend = read(out, "/tool-hire-prices/weekend-rates/")
+    assert "A weekend typically costs the same as 1.5 days." in weekend and "A full week typically costs the same as 3.0 days." in weekend
+    index = read(out, "/tool-hire-prices/")
+    assert all(link in index for link in ("/tool-hire-prices/by-region/", "/tool-hire-prices/kent/", "/tool-hire-prices/west-yorkshire/", "/tool-hire-prices/weekend-rates/"))
+    assert {"/tool-hire-prices/by-region/", "/tool-hire-prices/kent/", "/tool-hire-prices/weekend-rates/"} <= set(site.paths)
+    assert build.region_of("tn9 1aa") == "South East" and build.region_of("E1 6AN") == "London" and build.region_of("EH1 1AA") == "Scotland" and build.region_of(None) is None
+    assert set(build.HEADLINE_TOOLS) <= set(build.TOOLS)
+
+
+def test_tool_pages_and_guides_link_to_the_job_they_are_part_of(tmp_path):
+    co = lambda name, lat: {"slug": name.lower().replace(" ", "-"), "name": name, "area": "tonbridge", "town": "Tonbridge", "postcode": "TN9 1AA", "lat": lat, "lng": 0.277,
+                            "prices": [{"tool": "floor-sander", "day": 50}, {"tool": "edging-sander", "day": 30}]}
+    data = {"updated": "2026-12-24", "areas": [{"slug": "tonbridge", "name": "Tonbridge", "districts": ["TN9"]}], "suppliers": [co("A Hire", 51.19), co("B Hire", 51.20), co("C Hire", 51.18)]}
+    site, out = make(tmp_path, data=data)
+    assert '/project-costs/sand-a-wooden-floor/' in read(out, "/hire/flooring/floor-sander/")
+    assert '/project-costs/sand-a-wooden-floor/' in read(out, "/guides/sanding-a-wooden-floor-with-hired-sanders/")
+    assert '/project-costs/' not in read(out, "/guides/hiring-a-carpet-cleaner/").split("<footer")[0]

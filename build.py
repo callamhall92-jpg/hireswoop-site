@@ -158,6 +158,36 @@ def cost_guide(name: str, rows: list[tuple[dict, dict]], updated: str) -> tuple[
     return html, faqs
 
 
+# UK regions by postcode area. An approximation: a few postcode areas straddle a regional border.
+REGIONS = {
+    "London": "E EC N NW SE SW W WC BR CR EN HA IG KT RM SM TW UB",
+    "South East": "BN CT DA GU HP ME MK OX PO RG RH SL SO TN",
+    "South West": "BA BH BS DT EX GL PL SN SP TA TQ TR",
+    "East of England": "AL CB CM CO IP LU NR PE SG SS WD",
+    "East Midlands": "DE LE LN NG NN",
+    "West Midlands": "B CV DY HR ST SY TF WR WS WV",
+    "Yorkshire and the Humber": "BD DN HD HG HU HX LS S WF YO",
+    "North West": "BB BL CA CH CW FY L LA M OL PR SK WA WN",
+    "North East": "DH DL NE SR TS",
+    "Wales": "CF LD LL NP SA",
+    "Scotland": "AB DD DG EH FK G HS IV KA KW KY ML PA PH TD ZE",
+    "Northern Ireland": "BT",
+}
+REGION_OF = {area: region for region, areas in REGIONS.items() for area in areas.split()}
+HEADLINE_TOOLS = ["mini-digger", "micro-digger", "one-tonne-dumper", "wacker-plate", "cement-mixer", "heavy-breaker", "disc-cutter", "scaffold-tower", "floor-sander",
+                  "carpet-cleaner", "pressure-washer", "dehumidifier", "portable-generator", "rotavator", "turf-cutter", "wood-chipper"]
+COUNTY_MIN_TOOLS = 8          # a county gets its own price page once this many tools have a typical local price
+
+
+def region_of(postcode: str | None) -> str | None:
+    m = re.match(r"\s*([A-Za-z]{1,2})\d", postcode or "")
+    return REGION_OF.get(m.group(1).upper()) if m else None
+
+
+def slugify(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
 def hire_cost(rate: dict, days: int) -> tuple[int, str]:
     """The cheapest way to cover `days` at a tool's typical prices, and which rate that is: day rates, a weekend rate for two days, or whole weeks plus odd days."""
     best, how = days * rate["day"], f'{days} {"day" if days == 1 else "days"} at the day rate'
@@ -395,7 +425,8 @@ class Site:
             r = typical_rates([(s, p) for s, p in self.prices_for(slug) if not s.get("vat_not_stated")])
             if r:
                 self.rates[slug] = r
-        self.has_projects = any(sum(i["tool"] in self.rates for i in p["items"]) >= 2 for p in PROJECTS)      # a project page needs two priced tools
+        self.has_projects = any(self.project_ok(p) for p in PROJECTS)
+        self.plan_price_pages()
 
     def write(self, path: str, title: str, description: str, body: str, head_extra: str = "", private: bool = False, index: bool = True) -> None:
         """private pages (forms, search results, errors) are never indexed, measured or put in the sitemap.
@@ -552,6 +583,9 @@ class Site:
                      f'across the {len(known)} prices we hold. Checked {nice_date(self.updated)}.</p>')
         costs, qa = cost_guide(t["name"], known, self.updated)
         self.cost_guides += bool(costs)
+        jobs = [pr for pr in PROJECTS if self.has_projects and self.project_ok(pr) and any(i["tool"] == t["slug"] for i in pr["items"])]
+        if costs and jobs:
+            costs += "<p>Hiring it for a job? See what the whole job costs: " + ", ".join(f'<a href="/project-costs/{pr["slug"]}/">{e(pr["title"])}</a>' for pr in jobs) + ".</p>"
         if costs and t["slug"] in self.rates:
             costs += f'<p><a href="/hire-or-buy/?tool={t["slug"]}">Hire or buy a {e(t["name"].lower())}: work out which is cheaper</a></p>'
         if qa:
@@ -717,10 +751,29 @@ class Site:
                    f'<main id="main" class="wrap page"><h1>Tool hire guides</h1><ul class="cats cats-wide">{cards}</ul></main>')
         for g in GUIDES:
             body = Template((ROOT / "templates" / "guides" / f'{g["slug"]}.html').read_text()).substitute(cta=cta_box(), **self.cost_words())
+            jobs = [pr for pr in PROJECTS if pr.get("guide") == g["slug"] and self.has_projects and self.project_ok(pr)]
+            if jobs and "</main>" in body:      # the matching project page prices the whole job
+                body = body.replace("</main>", "<p>What the whole job costs in tool hire: " + ", ".join(
+                    f'<a href="/project-costs/{pr["slug"]}/">{e(pr["title"])}</a>' for pr in jobs) + ".</p></main>", 1)
             ld = {"@context": "https://schema.org", "@type": "Article", "headline": g["title"], "description": g["description"], "datePublished": g["date"],
                   "dateModified": g.get("updated", g["date"]), "author": {"@type": "Organization", "name": "Hireswoop"}, "publisher": {"@type": "Organization", "name": "Hireswoop"},
                   "mainEntityOfPage": f'{cfg["site_url"]}/guides/{g["slug"]}/'}
             self.write(f'/guides/{g["slug"]}/', f'{g["title"]} | Hireswoop', g["description"], body, json_ld(ld))
+
+    def project_ok(self, pr: dict) -> bool:
+        """A project page needs two tools with a typical price."""
+        return sum(i["tool"] in self.rates for i in pr["items"]) >= 2
+
+    def local_rates(self, keep) -> dict[str, dict]:
+        """Typical prices per tool among the depots `keep` picks (a region or a county), by where the depot is, not where it delivers."""
+        rows: dict[str, list] = {}
+        for s in self.suppliers:
+            if s.get("vat_not_stated") or not keep(s):
+                continue
+            for p in s.get("prices") or []:
+                if p.get("tool") in TOOLS and shown(p):
+                    rows.setdefault(p["tool"], []).append((s, p))
+        return {tool: r for tool, found in rows.items() if (r := typical_rates(found))}
 
     def price_index_page(self) -> None:
         """Every tool's typical published hire price in one place, by category, with the figures as a file anyone can cite."""
@@ -760,6 +813,7 @@ class Site:
             '<li>Prices include VAT. Companies whose site does not say whether VAT is included are left out of these figures.</li>'
             '<li>Delivery, damage waiver, fuel and consumables are extra and vary by company.</li></ul>'
             f'<p>The figures are free to use with a link to this page. <a href="/tool-hire-prices.csv">Download them as a spreadsheet file</a>.</p>'
+            f'{self.price_extras()}'
             f'{cta_box()}</main>')
         self.write("/tool-hire-prices/", "UK tool hire prices: typical day and week rates | Hireswoop",
                    f"Typical day, weekend and week hire prices for {len(self.rates)} tools, from the rates {companies} UK hire companies publish. Checked {when}.", body,
@@ -775,11 +829,12 @@ class Site:
                     continue
                 cat, t = TOOLS[it["tool"]]
                 r, days = self.rates.get(it["tool"]), it["days"]
-                long = f'{days} {"day" if days == 1 else "days"}'
+                long = (f'<input class="days" type="number" min="1" max="60" step="1" value="{days}" data-tool="{t["slug"]}" aria-label="Days of {e(t["name"].lower())} hire"> '
+                        f'{"day" if days == 1 else "days"}') if self.rates.get(it["tool"]) else f'{days} {"day" if days == 1 else "days"}'
                 if r:
                     cost, how = hire_cost(r, days)
                     total, priced = total + cost, priced + 1
-                    price = f'{money(cost)}<br><span class="sub">{how}</span>'
+                    price = f'<span data-cost="{t["slug"]}">{money(cost)}<br><span class="sub">{how}</span></span>'
                 else:
                     price = '<span class="sub">No typical price yet</span>'
                 rows += f'<tr><td><a href="/hire/{cat["slug"]}/{t["slug"]}/">{e(t["name"])}</a><br><span class="sub">{e(it["why"])}</span></td><td>{long}</td><td>{price}</td></tr>'
@@ -792,7 +847,8 @@ class Site:
                 f'<main id="main" class="wrap doc"><p class="crumbs"><a href="/project-costs/">Project costs</a></p><h1>What it costs to hire the tools to {e(pr["title"])}</h1>'
                 f'<p class="lede">About {money(total)} at typical hire prices, for {e(pr["size"])}.</p><p>{e(pr["intro"])}</p>'
                 f'<table class="costs"><thead><tr><th>Tool</th><th>How long</th><th>Typical hire cost</th></tr></thead><tbody>{rows}'
-                f'<tr><td><strong>Total{"" if every else " for the tools priced"}</strong></td><td></td><td><strong>{money(total)}</strong></td></tr></tbody></table>'
+                f'<tr><td><strong>Total{"" if every else " for the tools priced"}</strong></td><td></td><td><strong id="pc-total">{money(total)}</strong></td></tr></tbody></table>'
+                '<p class="fine">Change the number of days to match your job and the total follows.</p>'
                 f'<p class="fine">Prices include VAT and are the middle price across the hire companies that publish one, taken from their own websites. Checked {when}. '
                 'How long you need each tool is our assumption for a job of this size: yours may be quicker or slower, and a bigger job needs longer.</p>'
                 f'<h2>What the total leaves out</h2><p>{e(pr["extras"])} Delivery and collection, damage waiver and a deposit are also extra, and vary by company.</p>'
@@ -802,7 +858,10 @@ class Site:
                 '<li>Hire everything from one company where you can, and ask what they will do on delivery for the lot.</li></ul>'
                 + (f'<p>Read the guide: <a href="/guides/{guide["slug"]}/">{e(guide["title"])}</a>.</p>' if guide else "")
                 + '<p>Compare what hire companies near you charge by following any tool above, or <a href="/hire-or-buy/">work out whether to hire or buy</a>.</p>'
-                f'{cta_box()}</main>')
+                f'{cta_box()}</main>'
+                + '<script type="application/json" id="pc-data">' + json.dumps({i["tool"]: {k: self.rates[i["tool"]][k] for k in ("day", "weekend", "week")}
+                                                                                for i in pr["items"] if i["tool"] in self.rates}, separators=(",", ":")) + '</script>'
+                '<script src="/project.js" defer></script>')
             self.write(f'/project-costs/{pr["slug"]}/', f"{title}: typical prices | Hireswoop",
                        f'About {money(total)} at typical UK hire prices to {pr["title"]}: what you need, for how long, and what is extra. Checked {when}.', body)
             built.append((pr, total))
@@ -816,6 +875,133 @@ class Site:
                    f'<ul class="plain">{cards}</ul>'
                    '<p class="fine">Each total uses the typical hire price for each tool and our assumption of how long it is needed. Materials, delivery and waste are extra.</p>'
                    f'{cta_box()}</main>')
+
+    def price_extras(self) -> str:
+        """Links from the main price page to the regional, county and weekend pages that were built."""
+        out = ""
+        if self.regional:
+            out += '<p><a href="/tool-hire-prices/by-region/">Hire prices by region</a>: how the same tools compare across the UK.</p>'
+        if self.counties:
+            out += "<p>Prices by county: " + ", ".join(f'<a href="/tool-hire-prices/{slug}/">{e(name)}</a>' for name, slug in self.counties) + ".</p>"
+        if self.weekend_page:
+            out += '<p><a href="/tool-hire-prices/weekend-rates/">Weekend and week rates</a>: what a weekend or a week costs against a single day.</p>'
+        return out
+
+    def plan_price_pages(self) -> None:
+        """Works out which regional, county and weekend pages there is enough data for, before any page that links to them is written."""
+        self.region_rates = {r: self.local_rates(lambda s, r=r: region_of(s.get("postcode")) == r) for r in REGIONS}
+        self.region_rates = {r: v for r, v in self.region_rates.items() if sum(t in v for t in HEADLINE_TOOLS) >= 3}
+        self.regional = len(self.region_rates) >= 2
+        county_of = {slug: a.get("county") for slug, a in self.areas.items() if a.get("county")}
+        self.county_rates = {}
+        for county in sorted(set(county_of.values())):
+            rates = self.local_rates(lambda s, c=county: county_of.get(s["area"]) == c)
+            if len(rates) >= COUNTY_MIN_TOOLS and slugify(county) not in ("by-region", "weekend-rates"):
+                self.county_rates[county] = rates
+        self.counties = [(c, slugify(c)) for c in self.county_rates]
+        # What a weekend and a week cost against a day, company by company: only where one company publishes both.
+        self.ratios = {}
+        for slug in self.rates:
+            per_co: dict[str, dict] = {}
+            for s in self.suppliers:
+                if s.get("vat_not_stated"):
+                    continue
+                for p in s.get("prices") or []:
+                    if p.get("tool") == slug and money(p.get("day")):
+                        per_co.setdefault(s.get("chain") or s["name"].strip().lower(), p)
+            got = {k: [float(p[k]) / float(p["day"]) for p in per_co.values() if money(p.get(k)) and float(p[k]) >= float(p["day"])] for k in ("weekend", "week")}
+            if len(got["weekend"]) >= 3 or len(got["week"]) >= 3:
+                self.ratios[slug] = {k: (round(median(v), 2) if len(v) >= 3 else None) for k, v in got.items()} | {"n": max(len(got["weekend"]), len(got["week"]))}
+        self.weekend_page = len(self.ratios) >= 3
+
+    def regional_and_county_pages(self) -> None:
+        when, site = nice_date(self.updated), self.cfg["site_url"]
+        fine = (f'<p class="fine">Prices include VAT and are the middle day price across the hire companies with a depot there that publish one, one price per company, '
+                f'from their own websites. A figure needs at least three companies; a dash means too few publish a price. Checked {when}.</p>')
+        if self.regional:
+            regions = list(self.region_rates)
+            head = "".join(f"<th>{e(r)}</th>" for r in regions)
+            rows, spread = "", []
+            for slug in HEADLINE_TOOLS:
+                if slug not in self.rates:
+                    continue
+                cat, t = TOOLS[slug]
+                cells = [self.region_rates[r].get(slug, {}).get("day") for r in regions]
+                if sum(c is not None for c in cells) < 2:
+                    continue
+                known = [(c, r) for c, r in zip(cells, regions) if c is not None]
+                lo, hi = min(known), max(known)
+                if lo[0] and hi[0] > lo[0]:
+                    spread.append((round((hi[0] / lo[0] - 1) * 100), t["name"], lo, hi))
+                rows += (f'<tr><td><a href="/hire/{cat["slug"]}/{slug}/">{e(t["name"])}</a></td><td>{money(self.rates[slug]["day"])}</td>'
+                         + "".join(f'<td>{money(c) or "&ndash;"}</td>' for c in cells) + "</tr>")
+            if rows:
+                finding = ""
+                if spread:
+                    pct, name, lo, hi = max(spread)
+                    finding = (f'<p>The widest gap is for the {e(name.lower())}: a typical {money(hi[0])} a day in {e(hi[1])} against {money(lo[0])} in {e(lo[1])}, {pct}% more.</p>')
+                self.write("/tool-hire-prices/by-region/", "Tool hire prices by UK region | Hireswoop",
+                           f"How typical day hire prices for common tools compare across {len(regions)} UK regions, from the rates hire companies publish. Checked {when}.",
+                           '<main id="main" class="wrap doc"><p class="crumbs"><a href="/tool-hire-prices/">UK tool hire prices</a></p><h1>Tool hire prices by region</h1>'
+                           f'<p class="lede">The typical day price of {rows.count("<tr>")} commonly hired tools in {len(regions)} parts of the UK.</p>{finding}'
+                           f'<div class="scroll"><table class="costs"><thead><tr><th>Tool</th><th>UK</th>{head}</tr></thead><tbody>{rows}</tbody></table></div>{fine}'
+                           '<p class="fine">Regions are grouped by postcode area, so a few places near a border sit in the neighbouring region. National chains usually charge one price everywhere, '
+                           'which narrows the gaps: most of the difference between regions comes from independent hire companies.</p>'
+                           f'<p>See <a href="/tool-hire-prices/">typical prices for every tool</a>, or compare the hire companies near you from any tool above.</p>{cta_box()}</main>')
+        for county, rates in self.county_rates.items():
+            rows, cheaper, dearer = "", 0, 0
+            for c in CATALOGUE:
+                for t in c["tools"]:
+                    r, uk = rates.get(t["slug"]), self.rates.get(t["slug"])
+                    if not r or not uk:
+                        continue
+                    diff = r["day"] - uk["day"]
+                    cheaper, dearer = cheaper + (diff < 0), dearer + (diff > 0)
+                    note = "the same" if not diff else f'{money(abs(diff))} {"less" if diff < 0 else "more"}'
+                    rows += (f'<tr><td><a href="/hire/{c["slug"]}/{t["slug"]}/">{e(t["name"])}</a></td><td>{money(r["day"])}</td><td>{money(r["week"]) or "&ndash;"}</td>'
+                             f'<td>{money(uk["day"])}</td><td>{note}</td><td>{r["n"]}</td></tr>')
+            towns = sorted((a for a in self.live_areas() if a.get("county") == county), key=lambda a: a["name"])
+            n = rows.count("<tr>")
+            if n < COUNTY_MIN_TOOLS:
+                continue
+            verdict = (f"Of {n} tools with a typical local price, {cheaper} cost less a day here than the UK figure and {dearer} cost more.")
+            self.write(f"/tool-hire-prices/{slugify(county)}/", f"Tool hire prices in {county}: typical day and week rates | Hireswoop",
+                       f"Typical day and week hire prices for {n} tools in {county}, set against the UK figure, from the rates local hire companies publish. Checked {when}.",
+                       f'<main id="main" class="wrap doc"><p class="crumbs"><a href="/tool-hire-prices/">UK tool hire prices</a></p><h1>Tool hire prices in {e(county)}</h1>'
+                       f'<p class="lede">What hire companies with a depot in {e(county)} typically charge, against the UK figure. {verdict}</p>'
+                       f'<table class="costs"><thead><tr><th>Tool</th><th>Typical day in {e(county)}</th><th>Typical week</th><th>UK typical day</th><th>Against the UK</th><th>Companies</th></tr></thead>'
+                       f'<tbody>{rows}</tbody></table>{fine}'
+                       + ("<h2>Compare hire companies by town</h2><p>" + ", ".join(f'<a href="/tool-hire/{a["slug"]}/">{e(a["name"])}</a>' for a in towns) + ".</p>" if towns else "")
+                       + f'{cta_box()}</main>')
+        if self.weekend_page:
+            rows, wk, we = "", [], []
+            for c in CATALOGUE:
+                for t in c["tools"]:
+                    r = self.ratios.get(t["slug"])
+                    if not r:
+                        continue
+                    we += [r["weekend"]] if r["weekend"] else []
+                    wk += [r["week"]] if r["week"] else []
+                    rows += (f'<tr><td><a href="/hire/{c["slug"]}/{t["slug"]}/">{e(t["name"])}</a></td><td>{money(self.rates[t["slug"]]["day"])}</td>'
+                             f'<td>{f"{r['weekend']:.1f} days" if r["weekend"] else "&ndash;"}</td><td>{f"{r['week']:.1f} days" if r["week"] else "&ndash;"}</td><td>{r["n"]}</td></tr>')
+            lede = " ".join(x for x in (
+                f"A weekend typically costs the same as {median(we):.1f} days." if we else "",
+                f"A full week typically costs the same as {median(wk):.1f} days." if wk else "") if x)
+            self.write("/tool-hire-prices/weekend-rates/", "Weekend and week tool hire rates against the day rate | Hireswoop",
+                       f"What a weekend or a week of tool hire costs against a single day, for {rows.count('<tr>')} tools, from the rates UK hire companies publish. Checked {when}.",
+                       '<main id="main" class="wrap doc"><p class="crumbs"><a href="/tool-hire-prices/">UK tool hire prices</a></p><h1>Weekend and week hire rates</h1>'
+                       f'<p class="lede">{lede}</p>'
+                       '<p>Hire companies rarely charge seven day rates for a week, or two for a weekend. This table shows how many day rates each longer hire is worth, '
+                       'so you can see when it pays to keep a tool longer.</p>'
+                       '<table class="costs"><thead><tr><th>Tool</th><th>Typical day</th><th>A weekend costs</th><th>A week costs</th><th>Companies</th></tr></thead>'
+                       f'<tbody>{rows}</tbody></table>'
+                       f'<p class="fine">Each figure compares one company\'s own weekend or week price with its own day price, then takes the middle across companies that publish both. '
+                       f'It needs at least three companies. Prices from hire companies\' own websites. Checked {when}.</p>'
+                       '<h2>What this means when you hire</h2><ul>'
+                       '<li>If a job might run into a second day, ask for the weekend rate before you book a single day.</li>'
+                       '<li>From about the third or fourth day, the week rate is usually cheaper than paying by the day.</li>'
+                       '<li>What counts as a weekend varies: often Friday afternoon to Monday morning, but ask.</li></ul>'
+                       f'<p>See <a href="/tool-hire-prices/">typical prices for every tool</a> or <a href="/project-costs/">what whole jobs cost</a>.</p>{cta_box()}</main>')
 
     def hire_or_buy_page(self) -> None:
         """A calculator that sets the typical hire price we hold against what the visitor would pay to buy. We never state a purchase price ourselves."""
@@ -931,6 +1117,7 @@ class Site:
         self.guide_pages()
         self.hire_or_buy_page()
         self.price_index_page()
+        self.regional_and_county_pages()
         self.project_pages()
         self.simple_pages()
         self.machine_files()
