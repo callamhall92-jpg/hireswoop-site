@@ -366,3 +366,8 @@ def test_price_index_and_project_costs_come_only_from_prices_we_hold(tmp_path):
     for p in build.PROJECTS:
         assert all(i["tool"] in build.TOOLS and i["days"] >= 1 for i in p["items"]), p["slug"]
         assert p.get("guide") is None or any(g["slug"] == p["guide"] for g in build.GUIDES), p["slug"]
+
+
+def test_a_week_figure_below_the_day_figure_is_left_out():
+    mk = lambda name, day, week: ({"name": name, "slug": name}, {"day": day, "week": week})
+    assert build.typical_rates([mk("a", 5, None), mk("b", 5, 4), mk("c", 6, 4), mk("d", 9, 3)])["week"] is None

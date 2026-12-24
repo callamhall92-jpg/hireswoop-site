@@ -181,7 +181,8 @@ def typical_rates(rows: list[tuple[dict, dict]]) -> dict | None:
     if len(got["day"]) < 3:
         return None
     return {"day": round(median(got["day"])), "n": len(got["day"]), "low": round(min(got["day"])), "high": round(max(got["day"])),
-            **{k: round(median(got[k])) if len(got[k]) >= 3 else None for k in ("weekend", "week")}}
+            # A weekend or week figure below the day figure comes from a different handful of companies, not a real saving: it is left out.
+            **{k: (v if len(got[k]) >= 3 and (v := round(median(got[k]))) >= round(median(got["day"])) else None) for k in ("weekend", "week")}}
 
 
 TRADE = '<span class="pill">Trade account needed</span>'
