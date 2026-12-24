@@ -295,7 +295,7 @@ def test_cost_guide_counts_each_company_once_and_needs_three():
 def test_typical_rates_count_each_company_once_and_need_three():
     mk = lambda name, day, week=None, chain=None: ({"name": name, "slug": name, "chain": chain}, {"day": day, "week": week})
     rows = [mk("a", 40, 120), mk("b", 50, 150), mk("c", 60, 180, "TP"), mk("d", 70, None, "TP")]   # c and d are one chain
-    assert build.typical_rates(rows) == {"day": 50, "n": 3, "weekend": None, "week": 150}
+    assert build.typical_rates(rows) == {"day": 50, "n": 3, "low": 40, "high": 60, "weekend": None, "week": 150}
     assert build.typical_rates(rows[:2]) is None
 
 
@@ -337,3 +337,32 @@ def test_a_town_short_of_choices_borrows_the_nearest_companies_further_out_and_m
     site, out = make(tmp_path / "b", data={"updated": "2026-12-23", "areas": areas, "suppliers": [home, out15, out20, leeds] + more})
     page = read(out, "/hire/garden-and-landscaping/wood-chipper/tonbridge/")
     assert "Fifteen Hire" not in page and "Over 10 miles away" not in page and "/hire/garden-and-landscaping/wood-chipper/tonbridge/" in site.paths
+
+
+def test_hire_cost_picks_the_cheapest_way_to_cover_the_days():
+    r = {"day": 100, "weekend": 130, "week": 300}
+    assert build.hire_cost(r, 1) == (100, "1 day at the day rate") and build.hire_cost(r, 2) == (130, "the weekend rate")
+    assert build.hire_cost(r, 3)[0] == 300 and build.hire_cost(r, 7) == (300, "1 week at the week rate") and build.hire_cost(r, 8)[0] == 400
+    assert build.hire_cost({"day": 100, "weekend": None, "week": None}, 3) == (300, "3 days at the day rate")
+
+
+def test_price_index_and_project_costs_come_only_from_prices_we_hold(tmp_path):
+    co = lambda name, lat, tools: {"slug": name.lower().replace(" ", "-"), "name": name, "area": "tonbridge", "town": "Tonbridge", "postcode": "TN9 1AA", "lat": lat, "lng": 0.277,
+                                   "prices": [{"tool": t, "day": d, "week": w} for t, d, w in tools]}
+    data = {"updated": "2026-12-24", "areas": [{"slug": "tonbridge", "name": "Tonbridge", "districts": ["TN9"]}], "suppliers": [
+        co("A Hire", 51.19, [("floor-sander", 40, 120), ("edging-sander", 30, 90)]),
+        co("B Hire", 51.20, [("floor-sander", 50, 150), ("edging-sander", 34, 100)]),
+        co("C Hire", 51.18, [("floor-sander", 60, 180), ("edging-sander", 38, 110), ("industrial-vacuum", 20, 60)])]}
+    site, out = make(tmp_path, data=data)
+    index = read(out, "/tool-hire-prices/")
+    assert "Floor sander" in index and "£40 to £60" in index and "Industrial vacuum</a>" not in index            # one company is not a typical price
+    csv = (out / "tool-hire-prices.csv").read_text().splitlines()
+    assert csv[0].startswith("category,tool,typical_day_gbp") and any(",Floor sander,50,,150,40,60,3," in line for line in csv) and len(csv) == 3
+    assert '"@type": "Dataset"' in index and "/tool-hire-prices/" in site.paths
+    page = read(out, "/project-costs/sand-a-wooden-floor/")
+    assert "£100" in page and "£68" in page and "<strong>£168</strong>" in page and "No typical price yet" in page and "Total for the tools priced" in page
+    assert "sand-a-wooden-floor" in read(out, "/project-costs/") and "lay-a-patio" not in read(out, "/project-costs/")   # a job with no priced tools gets no page
+    assert not (out / "project-costs" / "lay-a-patio").exists() and "/project-costs/" in read(out, "/")
+    for p in build.PROJECTS:
+        assert all(i["tool"] in build.TOOLS and i["days"] >= 1 for i in p["items"]), p["slug"]
+        assert p.get("guide") is None or any(g["slug"] == p["guide"] for g in build.GUIDES), p["slug"]
