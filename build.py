@@ -32,7 +32,7 @@ NEAR_MILES = 10          # a depot this close to a town is shown on that town's 
 DELIVERY_CAP = 30         # a published delivery distance widens a depot's reach, up to this
 FAR_MILES = 30           # where fewer than MIN_CHOICES companies near a town publish a price, the nearest ones up to this far are added and marked
 MIN_CHOICES = 3
-THIN_BELOW = 2           # a tool-in-town page goes to search engines once at least this many companies near the town publish a price
+THIN_BELOW = 3           # a tool-in-town page goes to search engines once at least this many companies near the town publish a price
 SITEMAP_MAX = 40000      # addresses per sitemap file (the limit is 50,000)
 SEARCH_MILES = 20        # a postcode this close to a town we cover is sent to that town
 NOINDEX = '<meta name="robots" content="noindex">'
@@ -586,6 +586,19 @@ class Site:
         jobs = [pr for pr in PROJECTS if self.has_projects and self.project_ok(pr) and any(i["tool"] == t["slug"] for i in pr["items"])]
         if costs and jobs:
             costs += "<p>Hiring it for a job? See what the whole job costs: " + ", ".join(f'<a href="/project-costs/{pr["slug"]}/">{e(pr["title"])}</a>' for pr in jobs) + ".</p>"
+        # The national page is the one meant to answer a general search for the tool, so it carries what no town page has: prices by region
+        # and what a longer hire is worth. (Search review, 25 Dec 2026: town pages were competing with it for "nail gun hire" and the like.)
+        if costs:
+            by_region = [(r, v[t["slug"]]["day"]) for r, v in self.region_rates.items() if t["slug"] in v]
+            if len(by_region) >= 2:
+                costs += (f'<h3>{e(t["name"])} hire prices by region</h3><table class="costs"><thead><tr><th>Region</th><th>Typical day</th></tr></thead><tbody>'
+                          + "".join(f"<tr><td>{e(r)}</td><td>{money(d)}</td></tr>" for r, d in by_region)
+                          + '</tbody></table><p class="fine">The middle day price among hire companies with a depot in each region that publish one. '
+                          '<a href="/tool-hire-prices/by-region/">More tools by region</a>.</p>')
+            ratio = self.ratios.get(t["slug"])
+            if ratio and (ratio["weekend"] or ratio["week"]):
+                bits = [f'a weekend typically costs the same as {ratio["weekend"]:.1f} days' if ratio["weekend"] else "", f'a full week the same as {ratio["week"]:.1f} days' if ratio["week"] else ""]
+                costs += f'<p>Hiring for longer: {" and ".join(b for b in bits if b)}.</p>'
         if costs and t["slug"] in self.rates:
             costs += f'<p><a href="/hire-or-buy/?tool={t["slug"]}">Hire or buy a {e(t["name"].lower())}: work out which is cheaper</a></p>'
         if qa:
@@ -603,7 +616,8 @@ class Site:
         also = f'<p class="fine">Also called: {e(", ".join(t["also"]))}.</p>' if t.get("also") else ""
         others = "".join(tile(f'/hire/{c["slug"]}/{o["slug"]}/', o["slug"], o["name"], o["desc"]) for o in c["tools"] if o["slug"] != t["slug"])
         checks = "".join(f"<li>{e(x)}</li>" for x in c["checks"])
-        self.write(path, f'{t["name"]} hire: compare prices near you | Hireswoop',
+        typical = self.rates.get(t["slug"])
+        self.write(path, (f'{t["name"]} hire: UK prices from about {money(typical["day"])} a day | Hireswoop' if typical else f'{t["name"]} hire: compare prices near you | Hireswoop'),
                    f'Compare {t["name"].lower()} hire prices from companies near you. {t["desc"]}',
                    f'<main id="main" class="wrap page">{nav}<div class="tool-head">{art(t["slug"], 96)}<div><h1>{e(t["name"])} hire</h1><p class="lede">{e(t["desc"])}</p></div></div>{also}{guide}'
                    f'{search_form(t["name"], compact=True)}<div class="doc doc-in">{costs}{area_links}<h2>Before you hire</h2><ul>{checks}</ul></div>{cta_box(t["name"])}'
@@ -629,7 +643,7 @@ class Site:
                        + (f', from {low} a day including VAT.' if low else '.'),
                        f'<main id="main" class="wrap page">{nav2}<div class="tool-head">{art(t["slug"], 96)}<div><h1>{e(t["name"])} hire in {e(area["name"])}</h1><p class="lede">{e(t["desc"])}</p></div></div>{table}'
                        f'<div class="doc doc-in"><h2>Before you hire</h2><ul>{checks}</ul></div>{cta_box(t["name"])}'
-                       f'<p class="more"><a href="/tool-hire/{a}/">All tool hire in {e(area["name"])}</a></p></main>', ld2 + offer, index=choice)
+                       f'<p class="more"><a href="{path}">{e(t["name"])} hire: prices across the UK</a> &middot; <a href="/tool-hire/{a}/">All tool hire in {e(area["name"])}</a></p></main>', ld2 + offer, index=choice)
 
     def area_pages(self) -> None:
         cfg, live = self.cfg, self.live_areas()

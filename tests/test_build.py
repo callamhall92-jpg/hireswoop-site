@@ -116,7 +116,8 @@ def test_private_pages_are_never_indexed_measured_or_in_the_sitemap(tmp_path):
         page = read(out, path)
         assert build.NOINDEX in page and "cloudflareinsights" not in page and f"{path}</loc>" not in sitemap
     assert "cloudflareinsights" in read(out, "/") and "hs_team" in read(out, "/")
-    assert "/hire/diggers-and-excavators/mini-digger/tonbridge/</loc>" in sitemap
+    assert "/hire/diggers-and-excavators/mini-digger/</loc>" in sitemap
+    assert "/hire/diggers-and-excavators/mini-digger/tonbridge/</loc>" not in sitemap       # two local companies: for visitors, not for search engines (the bar is three)
 
 
 def test_search_index_and_llms(tmp_path):
@@ -406,3 +407,18 @@ def test_tool_pages_and_guides_link_to_the_job_they_are_part_of(tmp_path):
     assert '/project-costs/sand-a-wooden-floor/' in read(out, "/hire/flooring/floor-sander/")
     assert '/project-costs/sand-a-wooden-floor/' in read(out, "/guides/sanding-a-wooden-floor-with-hired-sanders/")
     assert '/project-costs/' not in read(out, "/guides/hiring-a-carpet-cleaner/").split("<footer")[0]
+
+
+def test_the_national_tool_page_carries_regional_prices_and_town_pages_link_to_it(tmp_path):
+    def co(name, area, pc, lat, lng, day):
+        return {"slug": name.lower().replace(" ", "-"), "name": name, "area": area, "town": area.title(), "postcode": pc, "lat": lat, "lng": lng,
+                "prices": [{"tool": t, "day": day + i * 10, "weekend": (day + i * 10) * 1.5} for i, t in enumerate(["floor-sander", "carpet-cleaner", "pressure-washer"])]}
+    data = {"updated": "2026-12-25", "areas": [{"slug": "tonbridge", "name": "Tonbridge", "districts": ["TN9"]}, {"slug": "leeds", "name": "Leeds", "districts": ["LS1"]}],
+            "suppliers": [co("K One", "tonbridge", "TN9 1AA", 51.19, 0.277, 40), co("K Two", "tonbridge", "TN9 1AB", 51.20, 0.28, 50), co("K Three", "tonbridge", "TN9 1AC", 51.18, 0.27, 60),
+                          co("L One", "leeds", "LS1 1AA", 53.80, -1.55, 30), co("L Two", "leeds", "LS1 1AB", 53.81, -1.54, 34), co("L Three", "leeds", "LS1 1AC", 53.79, -1.56, 38)]}
+    site, out = make(tmp_path, data=data)
+    national = read(out, "/hire/flooring/floor-sander/")
+    assert "<title>Floor sander hire: UK prices from about £39 a day | Hireswoop</title>" in national
+    assert "Floor sander hire prices by region" in national and "<td>South East</td><td>£50</td>" in national and "a weekend typically costs the same as 1.5 days" in national
+    town = read(out, "/hire/flooring/floor-sander/tonbridge/")
+    assert '<a href="/hire/flooring/floor-sander/">Floor sander hire: prices across the UK</a>' in town and "/hire/flooring/floor-sander/tonbridge/" in site.paths
