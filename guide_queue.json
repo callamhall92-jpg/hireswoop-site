@@ -2,18 +2,6 @@
  "why": "Callam 18 Dec 2026: 25 new guides, about 5 a week, seasonal first. Write them in order; the writer task removes nothing from this list, it moves each slug it publishes to done.",
  "todo": [
   {
-   "slug": "hiring-a-wood-chipper-size-and-safety",
-   "brief": "Branch capacity, petrol versus towed, PPE, feeding safely, noise and neighbours. Link wood-chipper."
-  },
-  {
-   "slug": "removing-a-tree-stump",
-   "brief": "Grind, dig or treat: stump grinder sizes and access widths, buried services, what is left behind. Link stump-grinder, cable-detector, micro-digger."
-  },
-  {
-   "slug": "which-wacker-plate-or-roller-for-a-patio-or-drive",
-   "brief": "Plate sizes and weights, reversible plates, rollers for tarmac, rubber mats for block paving. Link wacker-plate, pedestrian-roller, trench-rammer."
-  },
-  {
    "slug": "hiring-a-dumper-tracked-or-wheeled",
    "brief": "Tracked versus wheeled, high-tip, sizes against access, training and seat belts. Link tracked-dumper, one-tonne-dumper, three-tonne-dumper, skip-loading-dumper."
   },
@@ -211,6 +199,9 @@
   "pumping-out-a-flooded-cellar-or-garden",
   "heating-a-workshop-garage-or-site-in-winter",
   "fixing-a-frozen-or-burst-pipe-what-to-hire",
-  "winter-garden-jobs-hedges-stumps-and-logs"
+  "winter-garden-jobs-hedges-stumps-and-logs",
+  "hiring-a-wood-chipper-size-and-safety",
+  "removing-a-tree-stump",
+  "which-wacker-plate-or-roller-for-a-patio-or-drive"
  ]
 }
