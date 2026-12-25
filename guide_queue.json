@@ -2,18 +2,6 @@
  "why": "Callam 18 Dec 2026: 25 new guides, about 5 a week, seasonal first. Write them in order; the writer task removes nothing from this list, it moves each slug it publishes to done.",
  "todo": [
   {
-   "slug": "heating-a-workshop-garage-or-site-in-winter",
-   "brief": "Space heater versus fan heater, ventilation and carbon monoxide with fuel heaters, power supply sizing, condensation and why a dehumidifier helps. Link space-heater, fan-heater, dehumidifier."
-  },
-  {
-   "slug": "fixing-a-frozen-or-burst-pipe-what-to-hire",
-   "brief": "Pipe freezer for working without draining, pressure tester after repair, drying out the damage, when to call a plumber. Link pipe-freezer, pressure-tester, air-mover, dehumidifier."
-  },
-  {
-   "slug": "winter-garden-jobs-hedges-stumps-and-logs",
-   "brief": "Why late autumn and winter suit hedge cutting (nesting birds law, check dates), stump grinding, log splitting, chipping prunings. Link hedge-trimmer, stump-grinder, log-splitter, wood-chipper."
-  },
-  {
    "slug": "hiring-a-wood-chipper-size-and-safety",
    "brief": "Branch capacity, petrol versus towed, PPE, feeding safely, noise and neighbours. Link wood-chipper."
   },
@@ -216,6 +204,9 @@
  ],
  "done": [
   "clearing-snow-and-ice-from-a-drive-or-site",
-  "pumping-out-a-flooded-cellar-or-garden"
+  "pumping-out-a-flooded-cellar-or-garden",
+  "heating-a-workshop-garage-or-site-in-winter",
+  "fixing-a-frozen-or-burst-pipe-what-to-hire",
+  "winter-garden-jobs-hedges-stumps-and-logs"
  ]
 }
