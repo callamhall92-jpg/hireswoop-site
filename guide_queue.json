@@ -2,18 +2,6 @@
  "why": "Callam 18 Dec 2026: 25 new guides, about 5 a week, seasonal first. Write them in order; the writer task removes nothing from this list, it moves each slug it publishes to done.",
  "todo": [
   {
-   "slug": "lighting-a-site-or-an-outdoor-event",
-   "brief": "LED site lights, lighting towers, festoon, balloon lights, power and fuel. Link led-site-light, lighting-tower, festoon-lighting, balloon-light."
-  },
-  {
-   "slug": "temporary-fencing-and-barriers-for-building-work",
-   "brief": "When you need hoarding versus mesh panels, pedestrian barriers on the pavement, council licences. Link temporary-fencing, pedestrian-barrier, traffic-cones-and-signs, road-plate."
-  },
-  {
-   "slug": "hiring-a-welder-for-a-one-off-job",
-   "brief": "MIG versus arc, power supply, gas, PPE, fire watch. Link mig-welder, arc-welder, welding-screen."
-  },
-  {
    "slug": "aerating-and-scarifying-a-lawn",
    "brief": "When (spring, autumn), scarifier versus aerator, overseeding, what the lawn looks like after. Link lawn-scarifier, lawn-aerator, lawn-spreader."
   },
@@ -175,6 +163,9 @@
   "finding-buried-cables-before-you-dig",
   "pressure-washing-a-patio-drive-or-decking",
   "unblocking-a-drain-rods-jetter-or-camera",
-  "hiring-a-plasterboard-lifter"
+  "hiring-a-plasterboard-lifter",
+  "lighting-a-site-or-an-outdoor-event",
+  "temporary-fencing-and-barriers-for-building-work",
+  "hiring-a-welder-for-a-one-off-job"
  ]
 }

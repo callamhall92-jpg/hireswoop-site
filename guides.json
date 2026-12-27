@@ -202,6 +202,27 @@
    "description": "How a plasterboard lifter lets one person board a ceiling, what to ask the hire company, and the HSE's other advice on handling heavy boards.",
    "date": "2026-12-27",
    "hook": "Holding a board above your head while you fix it is how backs and shoulders get hurt. The HSE says to use ceiling lifts and adjustable props for overhead boards.\n\nSome special thermal or acoustic boards weigh up to 50 kg each, so check the board against the lifter's limit. Our guide covers what to ask the hire company and the other ways to make the job safer."
+  },
+  {
+   "slug": "lighting-a-site-or-an-outdoor-event",
+   "title": "Lighting a site or an outdoor event",
+   "description": "How to choose between LED site lights, a lighting tower, festoon lighting and balloon lights, plus power, fuel and emergency lighting questions to ask.",
+   "date": "2026-12-27",
+   "hook": "Shadows hide hazards. The HSE says artificial light is needed when work runs after dark, and that extra light should go into shadowed areas.\n\nPick the light by the space: site lights for rooms, a tower for big areas, festoon for routes, balloon lights for glare-free work. Our guide covers power, fuel and what to do if the lights fail."
+  },
+  {
+   "slug": "temporary-fencing-and-barriers-for-building-work",
+   "title": "Temporary fencing and barriers for building work",
+   "description": "Mesh panels, pedestrian barriers, cones and road plates: what each does, what to ask the hire company, and when GOV.UK says you need a council licence.",
+   "date": "2026-12-27",
+   "hook": "If any of your fence, scaffold or hoarding stands on the public highway, GOV.UK says you need a licence from your local authority first.\n\nOn your own land the choice is simpler: mesh panels for the boundary, barriers to guide people. Our guide covers what to ask the hire company and how to put it up well."
+  },
+  {
+   "slug": "hiring-a-welder-for-a-one-off-job",
+   "title": "Hiring a welder for a one-off job",
+   "description": "MIG or arc, what power you need, and the eye, skin and fume risks the HSE describes. Plus when to use a qualified welder instead.",
+   "date": "2026-12-27",
+   "hook": "Welding looks easy until the fume and the flash catch up with you. The HSE says all welding fume is classed as carcinogenic, and that arc-eye shows up hours after the job.\n\nA hired MIG or arc welder suits simple, non-critical jobs. Our guide covers power, protection for you and people nearby, and when to call a professional."
   }
  ]
 }
