@@ -181,6 +181,27 @@
    "description": "How to get plans, trace services with a hired cable detector, dig trial holes by hand, and know when to stop and call a professional.",
    "date": "2026-12-26",
    "hook": "Plans only show roughly where cables run. The HSE says a competent person must trace them with a locator, and that trial holes should be dug by hand to confirm the position.\n\nA hired detector helps only if you know what it cannot find, so ask for a handover and stop if the readings make no sense.\n\nOur guide sets out the order of work and when to get help."
+  },
+  {
+   "slug": "pressure-washing-a-patio-drive-or-decking",
+   "title": "Pressure washing a patio, drive or decking",
+   "description": "How to choose a pressure washer, when a surface cleaner is worth hiring, which surfaces can be damaged, and where the dirty water should go.",
+   "date": "2026-12-27",
+   "hook": "Pressure is how hard the jet hits and flow is how fast it rinses. Too much pressure on the wrong surface can mark or strip it, so test a hidden patch first.\n\nThe HSE says never point the jet at yourself or anyone else, and to check the machine for leaks and damage before every job. Our guide covers the surface cleaner attachment, safety and where the dirty water goes."
+  },
+  {
+   "slug": "unblocking-a-drain-rods-jetter-or-camera",
+   "title": "Unblocking a drain: rods, jetter or camera",
+   "description": "Whose drain is it, when drain rods are enough, when to hire a jetter, and how a camera finds the cause. Plain advice for England.",
+   "date": "2026-12-27",
+   "hook": "Before you hire anything, find out whose drain is blocked. Since 1 October 2011, water companies in England look after shared private sewers and lateral drains outside your boundary. A drain that only serves your home, inside your boundary, is still yours.\n\nIf it is yours, start with rods, then a jetter, then a camera if it keeps coming back. Our guide covers each step and when to call a professional."
+  },
+  {
+   "slug": "hiring-a-plasterboard-lifter",
+   "title": "Hiring a plasterboard lifter",
+   "description": "How a plasterboard lifter lets one person board a ceiling, what to ask the hire company, and the HSE's other advice on handling heavy boards.",
+   "date": "2026-12-27",
+   "hook": "Holding a board above your head while you fix it is how backs and shoulders get hurt. The HSE says to use ceiling lifts and adjustable props for overhead boards.\n\nSome special thermal or acoustic boards weigh up to 50 kg each, so check the board against the lifter's limit. Our guide covers what to ask the hire company and the other ways to make the job safer."
   }
  ]
 }

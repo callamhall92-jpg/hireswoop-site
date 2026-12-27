@@ -2,18 +2,6 @@
  "why": "Callam 18 Dec 2026: 25 new guides, about 5 a week, seasonal first. Write them in order; the writer task removes nothing from this list, it moves each slug it publishes to done.",
  "todo": [
   {
-   "slug": "pressure-washing-a-patio-drive-or-decking",
-   "brief": "Pressure and flow, surface cleaner attachment, which surfaces it damages, run-off. Link pressure-washer, surface-cleaner."
-  },
-  {
-   "slug": "unblocking-a-drain-rods-jetter-or-camera",
-   "brief": "Drain rods first, jetter when, camera survey to find the cause, when it is the water company's sewer. Link drain-rods, drain-jetter, drain-camera."
-  },
-  {
-   "slug": "hiring-a-plasterboard-lifter",
-   "brief": "Ceilings single-handed, sizes, board weights, alternatives. Link plasterboard-lifter."
-  },
-  {
    "slug": "lighting-a-site-or-an-outdoor-event",
    "brief": "LED site lights, lighting towers, festoon, balloon lights, power and fuel. Link led-site-light, lighting-tower, festoon-lighting, balloon-light."
   },
@@ -184,6 +172,9 @@
   "stripping-wallpaper-steam-or-chemical",
   "spraying-paint-instead-of-rolling",
   "cutting-paving-slabs-and-blocks",
-  "finding-buried-cables-before-you-dig"
+  "finding-buried-cables-before-you-dig",
+  "pressure-washing-a-patio-drive-or-decking",
+  "unblocking-a-drain-rods-jetter-or-camera",
+  "hiring-a-plasterboard-lifter"
  ]
 }
