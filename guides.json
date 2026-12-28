@@ -223,6 +223,27 @@
    "description": "MIG or arc, what power you need, and the eye, skin and fume risks the HSE describes. Plus when to use a qualified welder instead.",
    "date": "2026-12-27",
    "hook": "Welding looks easy until the fume and the flash catch up with you. The HSE says all welding fume is classed as carcinogenic, and that arc-eye shows up hours after the job.\n\nA hired MIG or arc welder suits simple, non-critical jobs. Our guide covers power, protection for you and people nearby, and when to call a professional."
+  },
+  {
+   "slug": "aerating-and-scarifying-a-lawn",
+   "title": "Aerating and scarifying a lawn: what to hire and when",
+   "description": "What scarifying and aerating each fix, when the RHS says to do them, and when a hired scarifier, aerator or spreader is worth having.",
+   "date": "2026-12-28",
+   "hook": "Scarifying takes out thatch and moss. Aerating opens up compacted ground. They fix different problems, and the RHS says you do not need to do every task every year.\n\nIts main lawn jobs are best done in September or October, so late December is the time to plan. Expect a patchy lawn at first."
+  },
+  {
+   "slug": "hiring-a-rotavator-to-break-up-ground",
+   "title": "Hiring a rotavator to break up ground",
+   "description": "When a rotavator saves you a weekend of digging, why wet soil ruins it, and why you should lift turf first and check for buried services.",
+   "date": "2026-12-28",
+   "hook": "A rotavator breaks up ground fast, but the RHS says rotavating wet soil is extremely damaging and that over-cultivating can harm soil structure.\n\nLift turf first, clear stones and roots, and check for buried services before the tines go in. For a small bed, a spade may be quicker."
+  },
+  {
+   "slug": "moving-heavy-items-pallet-truck-stair-climber-and-skates",
+   "title": "Moving heavy items: pallet truck, stair climber and skates",
+   "description": "Which hired kit moves which load, how to plan the route, and the HSE's manual handling filters on lifting, twisting and pushing.",
+   "date": "2026-12-28",
+   "hook": "Plan the weight, size and route before you hire anything. Then roll and push the load instead of lifting it.\n\nThe HSE says a fuller risk assessment is needed if you twist while lifting, if a team is needed, or if the route has slopes, uneven floors or tight spaces."
   }
  ]
 }
