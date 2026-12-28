@@ -244,6 +244,27 @@
    "description": "Which hired kit moves which load, how to plan the route, and the HSE's manual handling filters on lifting, twisting and pushing.",
    "date": "2026-12-28",
    "hook": "Plan the weight, size and route before you hire anything. Then roll and push the load instead of lifting it.\n\nThe HSE says a fuller risk assessment is needed if you twist while lifting, if a team is needed, or if the route has slopes, uneven floors or tight spaces."
+  },
+  {
+   "slug": "hiring-a-tile-saw-or-tile-cutter",
+   "title": "Hiring a tile saw or tile cutter",
+   "description": "Manual cutter or wet saw? How to match the machine to your tiles and cuts, handle large format tiles, and keep dust down using the HSE's advice.",
+   "date": "2026-12-28",
+   "hook": "A manual tile cutter does straight cuts with almost no dust. A wet saw copes with more cuts, harder tiles and cleaner edges, and the water helps keep dust down.\n\nCount your cuts and measure your biggest tile before you hire. The HSE says water must be used the whole time, and a mask should not be your only protection."
+  },
+  {
+   "slug": "drilling-holes-in-concrete-sds-or-core-drill",
+   "title": "Drilling holes in concrete: SDS or core drill",
+   "description": "Which hired drill suits which hole in concrete, what to ask about water feed and reinforcing bars, and the HSE's advice on dust and vibration.",
+   "date": "2026-12-28",
+   "hook": "Small holes for fixings are an SDS drill job. A wide, clean hole for a pipe or flue is a core drill job.\n\nThe HSE says drilling concrete makes fine silica dust and that hand-held hammer tools can cause lasting hand and arm injury. Use water or extraction, and take breaks."
+  },
+  {
+   "slug": "micro-mini-or-midi-digger-which-size",
+   "title": "Micro, mini or midi digger: which size to hire",
+   "description": "How the three digger sizes differ, how to check access, depth and lifting before you book, and when a bigger machine saves time and money.",
+   "date": "2026-12-28",
+   "hook": "Access decides the size. Measure the narrowest point on the route, then ask the hire company for the width, dig depth and safe lift of the exact machine.\n\nThe smallest digger is not always the cheapest, because a slow job costs more days. The HSE says drivers should be trained, competent and authorised."
   }
  ]
 }

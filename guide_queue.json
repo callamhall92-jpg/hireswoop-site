@@ -2,18 +2,6 @@
  "why": "Callam 18 Dec 2026: 25 new guides, about 5 a week, seasonal first. Write them in order; the writer task removes nothing from this list, it moves each slug it publishes to done.",
  "todo": [
   {
-   "slug": "hiring-a-tile-saw-or-tile-cutter",
-   "brief": "Manual cutter versus wet saw, large format tiles, dust. Link tile-cutter, tile-saw."
-  },
-  {
-   "slug": "drilling-holes-in-concrete-sds-or-core-drill",
-   "brief": "SDS sizes, core drill for pipes and flues, water feed, rebar. Link sds-drill, core-drill."
-  },
-  {
-   "slug": "micro-mini-or-midi-digger-which-size",
-   "brief": "How the three sizes differ in digging depth, width and weight, what fits through a garden gate, what each can lift, and when the bigger machine is quicker and cheaper overall. Link micro-digger, mini-digger, midi-digger."
-  },
-  {
    "slug": "digger-attachments-breaker-and-auger",
    "brief": "What a breaker attachment and a post hole auger do on a mini digger, checking the attachment fits the machine you are hiring, and when the attachment beats a hand-held tool. Link digger-breaker-attachment, post-hole-auger, mini-digger."
   },
@@ -157,6 +145,9 @@
   "hiring-a-welder-for-a-one-off-job",
   "aerating-and-scarifying-a-lawn",
   "hiring-a-rotavator-to-break-up-ground",
-  "moving-heavy-items-pallet-truck-stair-climber-and-skates"
+  "moving-heavy-items-pallet-truck-stair-climber-and-skates",
+  "hiring-a-tile-saw-or-tile-cutter",
+  "drilling-holes-in-concrete-sds-or-core-drill",
+  "micro-mini-or-midi-digger-which-size"
  ]
 }
