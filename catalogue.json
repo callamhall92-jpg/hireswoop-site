@@ -55,6 +55,28 @@
       "post hole borer",
       "earth auger"
      ]
+    },
+    {
+     "slug": "large-excavator",
+     "name": "Large excavator",
+     "desc": "A 13 tonne or bigger tracked excavator for bulk digging, usually hired with or without an operator.",
+     "also": [
+      "13 tonne excavator",
+      "14 tonne digger",
+      "20 tonne excavator",
+      "360 excavator"
+     ]
+    },
+    {
+     "slug": "skid-steer-loader",
+     "name": "Skid steer loader",
+     "desc": "A compact loader that turns on the spot, for shifting soil and clearing sites in tight spaces.",
+     "also": [
+      "skid steer",
+      "bobcat",
+      "skidsteer",
+      "compact loader"
+     ]
     }
    ]
   },
@@ -123,6 +145,36 @@
       "9 ton dumper",
       "9t dumper",
       "nine ton swivel dumper"
+     ]
+    },
+    {
+     "slug": "two-tonne-dumper",
+     "name": "2 tonne dumper",
+     "desc": "A compact ride-on site dumper, a step up from a 1 tonne for moving more spoil each trip.",
+     "also": [
+      "2t dumper",
+      "2 ton dumper",
+      "two ton dumper"
+     ]
+    },
+    {
+     "slug": "five-tonne-dumper",
+     "name": "5 tonne dumper",
+     "desc": "A mid-sized site dumper for groundworks, carrying four to five tonnes a load.",
+     "also": [
+      "5t dumper",
+      "4 tonne dumper",
+      "5 ton dumper"
+     ]
+    },
+    {
+     "slug": "ten-tonne-dumper",
+     "name": "10 tonne dumper",
+     "desc": "A large site dumper for bulk earthmoving, carrying ten tonnes or more a load.",
+     "also": [
+      "10t dumper",
+      "10 ton dumper",
+      "12 tonne dumper"
      ]
     }
    ]
@@ -263,6 +315,38 @@
       "needle gun",
       "needle scaler gun",
       "electric needle gun"
+     ]
+    },
+    {
+     "slug": "beam-screed",
+     "name": "Beam screed",
+     "desc": "A vibrating beam pulled across wet concrete to level and compact a slab in one pass.",
+     "also": [
+      "vibrating screed",
+      "screed beam",
+      "easy screed",
+      "razorback screed"
+     ]
+    },
+    {
+     "slug": "concrete-crusher",
+     "name": "Concrete crusher",
+     "desc": "A small crusher that turns rubble and old concrete into hardcore you can reuse on site.",
+     "also": [
+      "mini crusher",
+      "rubble crusher",
+      "jaw crusher"
+     ]
+    },
+    {
+     "slug": "scabbler",
+     "name": "Scabbler",
+     "desc": "A machine that roughens or strips a concrete surface, ready for a new topping or coating.",
+     "also": [
+      "concrete scabbler",
+      "floor scabbler",
+      "pole scabbler",
+      "hand scabbler"
      ]
     }
    ]
@@ -864,6 +948,26 @@
       "power sweeper",
       "bristle brush"
      ]
+    },
+    {
+     "slug": "ride-on-mower",
+     "name": "Ride-on mower",
+     "desc": "A sit-on mower for large lawns, paddocks and grounds.",
+     "also": [
+      "sit on mower",
+      "lawn tractor",
+      "ride on lawnmower"
+     ]
+    },
+    {
+     "slug": "compact-tractor",
+     "name": "Compact tractor",
+     "desc": "A small tractor for towing, mowing and groundwork, often hired with a loader or attachments.",
+     "also": [
+      "mini tractor",
+      "tractor",
+      "tractor and trailer"
+     ]
     }
    ]
   },
@@ -960,7 +1064,9 @@
       "wet and dry vac",
       "m class vacuum",
       "vacuum cleaner",
-      "dry pick up vacuum"
+      "dry pick up vacuum",
+      "hoover",
+      "wet and dry vacuum"
      ]
     },
     {
@@ -1006,6 +1112,27 @@
       "m class extractor",
       "dust extraction unit",
       "hepa vacuum"
+     ]
+    },
+    {
+     "slug": "floor-scrubber",
+     "name": "Floor scrubber dryer",
+     "desc": "A walk-behind machine that scrubs a hard floor and vacuums it dry in one pass.",
+     "also": [
+      "scrubber dryer",
+      "floor scrubber",
+      "scrubber drier"
+     ]
+    },
+    {
+     "slug": "floor-sweeper",
+     "name": "Floor sweeper",
+     "desc": "A push or powered sweeper for clearing dust and debris from yards, car parks and warehouses.",
+     "also": [
+      "sweeper",
+      "yard sweeper",
+      "pedestrian sweeper",
+      "road sweeper"
      ]
     }
    ]
@@ -1083,6 +1210,17 @@
       "ventilation fan",
       "fume extraction fan"
      ]
+    },
+    {
+     "slug": "infrared-heater",
+     "name": "Infrared heater",
+     "desc": "An electric radiant heater that warms people and surfaces directly, with no fumes.",
+     "also": [
+      "infra red heater",
+      "halogen heater",
+      "quartz heater",
+      "radiant heater"
+     ]
     }
    ]
   },
@@ -1139,6 +1277,17 @@
      "also": [
       "battery generator",
       "power station"
+     ]
+    },
+    {
+     "slug": "air-compressor",
+     "name": "Air compressor",
+     "desc": "A compressor that powers air tools, from a small electric unit to a towable road compressor.",
+     "also": [
+      "compressor",
+      "road compressor",
+      "towable compressor",
+      "two tool compressor"
      ]
     }
    ]
@@ -1300,7 +1449,8 @@
      "desc": "A hand-wound lift for raising beams, ducting and air-conditioning units into place.",
      "also": [
       "genie lift",
-      "genie hoist"
+      "genie hoist",
+      "superlift"
      ]
     },
     {
@@ -1377,6 +1527,61 @@
       "skip loading ramp",
       "trailer ramps",
       "van ramps"
+     ]
+    },
+    {
+     "slug": "telehandler",
+     "name": "Telehandler",
+     "desc": "A telescopic forklift that lifts pallets and materials up and forward onto scaffolds and roofs.",
+     "also": [
+      "telescopic handler",
+      "loadall",
+      "telescopic forklift",
+      "manitou"
+     ]
+    },
+    {
+     "slug": "forklift",
+     "name": "Forklift",
+     "desc": "A fork truck for unloading deliveries and moving pallets around a yard or site.",
+     "also": [
+      "fork lift",
+      "fork truck",
+      "rough terrain forklift"
+     ]
+    },
+    {
+     "slug": "scaffold-hoist",
+     "name": "Scaffold hoist",
+     "desc": "A powered hoist that lifts buckets, tiles and materials up the outside of a scaffold or ladder.",
+     "also": [
+      "bumpa hoist",
+      "tile hoist",
+      "ladder hoist",
+      "gin wheel",
+      "roofing hoist"
+     ]
+    },
+    {
+     "slug": "winch",
+     "name": "Winch",
+     "desc": "A hand or powered winch for pulling and lifting heavy loads with a wire rope.",
+     "also": [
+      "tirfor",
+      "tirfor winch",
+      "hand winch",
+      "wire rope winch"
+     ]
+    },
+    {
+     "slug": "conveyor",
+     "name": "Conveyor",
+     "desc": "A portable belt conveyor for moving soil, rubble or materials out of basements and back gardens.",
+     "also": [
+      "conveyor belt",
+      "mini conveyor",
+      "shifta conveyor",
+      "soil conveyor"
      ]
     }
    ]
@@ -1927,6 +2132,28 @@
       "flooring cramp",
       "floor board clamp"
      ]
+    },
+    {
+     "slug": "table-saw",
+     "name": "Table saw",
+     "desc": "A bench-mounted circular saw for ripping timber and sheet material to width.",
+     "also": [
+      "site saw",
+      "saw bench",
+      "flip over saw",
+      "bench saw"
+     ]
+    },
+    {
+     "slug": "multi-tool",
+     "name": "Multi-tool",
+     "desc": "An oscillating tool for flush cuts, sanding and scraping in tight corners.",
+     "also": [
+      "multi cutter",
+      "oscillating tool",
+      "multitool",
+      "multi master"
+     ]
     }
    ]
   },
@@ -2013,6 +2240,15 @@
       "pop riveter",
       "lazy tong riveter",
       "riveter"
+     ]
+    },
+    {
+     "slug": "impact-driver",
+     "name": "Impact driver",
+     "desc": "A cordless driver that sinks long screws and coach bolts without stripping the heads.",
+     "also": [
+      "cordless impact driver",
+      "18v impact driver"
      ]
     }
    ]
@@ -2145,6 +2381,123 @@
      "also": [
       "trench prop",
       "shoring strut"
+     ]
+    },
+    {
+     "slug": "water-bowser",
+     "name": "Water bowser",
+     "desc": "A towable water tank for dust suppression, watering and jobs with no mains supply.",
+     "also": [
+      "towable water bowser",
+      "dust suppression bowser",
+      "water tank trailer"
+     ]
+    },
+    {
+     "slug": "fuel-bowser",
+     "name": "Fuel bowser",
+     "desc": "A bunded tank for storing and dispensing diesel safely on site.",
+     "also": [
+      "bunded fuel tank",
+      "diesel bowser",
+      "fuel cube",
+      "fuel tank"
+     ]
+    },
+    {
+     "slug": "welfare-unit",
+     "name": "Welfare unit",
+     "desc": "A towable or static cabin with a canteen, toilet and drying room for site workers.",
+     "also": [
+      "welfare cabin",
+      "towable welfare unit",
+      "mobile welfare",
+      "welfare van"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "hand-tools",
+   "name": "Hand tools",
+   "blurb": "Barrows, shovels, picks and bars",
+   "checks": [
+    "Hand tools are cheap to hire, so check the minimum charge and any deposit.",
+    "Ask whether a weekly rate works out cheaper than a few separate days.",
+    "Check the tool for cracked handles or loose heads before you take it away."
+   ],
+   "tools": [
+    {
+     "slug": "wheelbarrow",
+     "name": "Wheelbarrow",
+     "desc": "A builder's barrow for moving soil, rubble and mixed concrete by hand.",
+     "also": [
+      "wheel barrow",
+      "builders barrow",
+      "barrow"
+     ]
+    },
+    {
+     "slug": "shovel",
+     "name": "Shovel or spade",
+     "desc": "A shovel or digging spade for moving loose material and digging by hand.",
+     "also": [
+      "spade",
+      "digging spade",
+      "trenching shovel",
+      "graft"
+     ]
+    },
+    {
+     "slug": "pickaxe",
+     "name": "Pickaxe",
+     "desc": "A pick or mattock for breaking up hard, stony ground before you dig it out.",
+     "also": [
+      "pick axe",
+      "mattock",
+      "pick"
+     ]
+    },
+    {
+     "slug": "sledgehammer",
+     "name": "Sledgehammer",
+     "desc": "A long-handled heavy hammer for breaking masonry and driving posts and stakes.",
+     "also": [
+      "sledge hammer",
+      "14lb sledge hammer",
+      "sledge"
+     ]
+    },
+    {
+     "slug": "crowbar",
+     "name": "Crowbar",
+     "desc": "A steel bar for levering, prising and shifting heavy objects.",
+     "also": [
+      "wrecking bar",
+      "digging bar",
+      "crow bar",
+      "pinch bar"
+     ]
+    },
+    {
+     "slug": "hand-tamper",
+     "name": "Hand tamper",
+     "desc": "A flat steel plate on a handle for compacting small areas of sub-base, sand or tarmac.",
+     "also": [
+      "earth rammer",
+      "punner",
+      "hand rammer",
+      "tamper"
+     ]
+    },
+    {
+     "slug": "tarmac-rake",
+     "name": "Tarmac rake",
+     "desc": "A wide, straight-edged rake for spreading and levelling tarmac, gravel or topsoil.",
+     "also": [
+      "asphalt rake",
+      "landscape rake",
+      "asphalt lute"
      ]
     }
    ]
