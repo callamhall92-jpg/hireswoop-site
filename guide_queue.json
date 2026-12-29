@@ -2,18 +2,6 @@
  "why": "Callam 18 Dec 2026: 25 new guides, about 5 a week, seasonal first. Write them in order; the writer task removes nothing from this list, it moves each slug it publishes to done.",
  "todo": [
   {
-   "slug": "digger-attachments-breaker-and-auger",
-   "brief": "What a breaker attachment and a post hole auger do on a mini digger, checking the attachment fits the machine you are hiring, and when the attachment beats a hand-held tool. Link digger-breaker-attachment, post-hole-auger, mini-digger."
-  },
-  {
-   "slug": "putting-in-fence-posts",
-   "brief": "Digging post holes by hand, with a post hole digger or with an auger, driving posts with a rammer, depth and spacing, and setting posts in concrete. Link post-hole-digger, post-rammer, post-hole-auger, cement-mixer."
-  },
-  {
-   "slug": "lifting-and-relaying-a-lawn",
-   "brief": "Lifting old turf with a turf cutter, preparing and levelling the bed, rolling, and the best time of year to lay turf. Link turf-cutter, garden-roller, lawn-spreader, rotavator."
-  },
-  {
    "slug": "cutting-rough-grass-and-paddocks",
    "brief": "Why a lawn mower will not do it, flail mower versus brush cutter, slopes and hidden debris, and what to wear. Link flail-mower, brush-cutter, lawn-mower."
   },
@@ -148,6 +136,9 @@
   "moving-heavy-items-pallet-truck-stair-climber-and-skates",
   "hiring-a-tile-saw-or-tile-cutter",
   "drilling-holes-in-concrete-sds-or-core-drill",
-  "micro-mini-or-midi-digger-which-size"
+  "micro-mini-or-midi-digger-which-size",
+  "digger-attachments-breaker-and-auger",
+  "putting-in-fence-posts",
+  "lifting-and-relaying-a-lawn"
  ]
 }
