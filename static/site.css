@@ -48,7 +48,7 @@ h3{font-size:1.0625rem;letter-spacing:-.01em;line-height:1.3;font-weight:600}
 .hero .sub{max-width:34rem;margin:1.25rem auto 0;font-size:1.125rem;color:var(--muted)}
 .search{margin:2.25rem auto 0;max-width:44rem;display:grid;grid-template-columns:1.2fr 1fr auto;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:.4rem;box-shadow:var(--shadow);text-align:left}
 .search:focus-within{border-color:#C9CED6}
-.field{padding:.35rem 1.25rem}
+.field{padding:.35rem 1.25rem;position:relative}
 .field + .field{border-left:1px solid var(--line)}
 .field label{display:block;font-size:.75rem;font-weight:600}
 .field input{width:100%;border:0;outline:0;background:transparent;font:inherit;color:var(--ink);padding:.1rem 0}
@@ -226,3 +226,9 @@ ul.plain{list-style:none;padding:0}ul.plain li{padding:.6rem 0;border-bottom:1px
 .costs input.days{width:4.2rem;padding:.3rem .4rem;font:inherit;border:1px solid var(--line,#d6d3cd);border-radius:6px}
 .scroll{overflow-x:auto}
 .scroll .costs{min-width:60rem}
+
+.suggest{position:absolute;z-index:20;left:0;right:0;top:calc(100% + .6rem);margin:0;padding:.35rem;list-style:none;background:var(--paper);border:1px solid var(--line);border-radius:1rem;box-shadow:var(--shadow);max-height:22rem;overflow:auto}
+.suggest[hidden]{display:none}
+.suggest li{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .6rem;padding:.6rem .85rem;border-radius:.7rem;cursor:pointer}
+.suggest li small{color:var(--muted);font-size:.8125rem}
+.suggest li:hover,.suggest li[aria-selected=true]{background:#F3F4F6}

@@ -1101,6 +1101,8 @@ class Site:
                  "areas": [{"n": a["name"], "s": a["slug"], "d": a.get("districts") or [], "c": [round(x, 3) for x in self.centre[a["slug"]]]}
                            for a in self.live_areas() if a["slug"] in self.centre], "has": has, "near": near, "places": places}
         (self.out / "search.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")))
+        # The search box's suggestions as you type: tool names and their other names only, so it is a few kilobytes.
+        (self.out / "suggest.json").write_text(json.dumps([[t["name"], t.get("also") or []] for c in CATALOGUE for t in c["tools"]], ensure_ascii=False, separators=(",", ":")))
         priced = sum(1 for s in self.suppliers if any(shown(p) for p in s.get("prices") or []))
         counts = (f"- Hire companies listed on {nice_date(self.updated)}: {len(self.suppliers):,} across {len(self.live_areas()):,} areas; {priced:,} publish prices\n"
                   if self.suppliers else "")

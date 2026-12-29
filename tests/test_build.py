@@ -427,3 +427,10 @@ def test_the_national_tool_page_carries_regional_prices_and_town_pages_link_to_i
     assert "Floor sander hire prices by region" in national and "<td>South East</td><td>£50</td>" in national and "a weekend typically costs the same as 1.5 days" in national
     town = read(out, "/hire/flooring/floor-sander/tonbridge/")
     assert '<a href="/hire/flooring/floor-sander/">Floor sander hire: prices across the UK</a>' in town and "/hire/flooring/floor-sander/tonbridge/" in site.paths
+
+
+def test_the_search_box_has_tool_suggestions_to_draw_on(tmp_path):
+    _, out = make(tmp_path)
+    rows = json.loads((out / "suggest.json").read_text())
+    assert ["Sledgehammer", ["sledge hammer", "14lb sledge hammer", "sledge"]] in rows and len(rows) == sum(len(c["tools"]) for c in build.CATALOGUE)
+    assert '<script src="/suggest.js" defer></script>' in read(out, "/") and (out / "suggest.js").exists()
