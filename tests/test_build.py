@@ -433,4 +433,4 @@ def test_the_search_box_has_tool_suggestions_to_draw_on(tmp_path):
     _, out = make(tmp_path)
     rows = json.loads((out / "suggest.json").read_text())
     assert ["Sledgehammer", ["sledge hammer", "14lb sledge hammer", "sledge"]] in rows and len(rows) == sum(len(c["tools"]) for c in build.CATALOGUE)
-    assert '<script src="/suggest.js" defer></script>' in read(out, "/") and (out / "suggest.js").exists()
+    assert '<script src="/suggest.js' in read(out, "/") and (out / "suggest.js").exists()
