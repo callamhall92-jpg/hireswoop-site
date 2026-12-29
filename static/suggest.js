@@ -8,14 +8,13 @@
     if (asked) return;
     asked = true;
     fetch("/suggest.json").then(function (r) { return r.json(); }).then(function (rows) {
-      tools = rows.map(function (r) { return { n: r[0], key: norm(r[0]), also: r[1] || [], keys: (r[1] || []).map(norm) }; });
+      tools = rows.map(function (r) { return { n: r[0], key: norm(r[0]), also: r[1] || [], keys: (r[1] || []).map(norm), cat: !!r[2] }; });
       if (document.activeElement === input) update();
     }).catch(function () {});
   }
-  // How well a typed word fits a name: its start, the start of one of its words, or anywhere in it.
+  // How well a typed word fits a name: the start of one of its words, or anywhere in it.
   function fit(want, key) {
     if (!key) return 0;
-    if (key.indexOf(want) === 0) return 3;
     if ((" " + key).indexOf(" " + want) > -1) return 2;
     return key.indexOf(want) > -1 ? 1 : 0;
   }
@@ -44,7 +43,7 @@
       // A fit in the tool's own name always comes before a fit in one of its other names.
       var own = fit(want, t.key), best = own ? own + 3 : 0, via = "";
       if (!own) t.keys.forEach(function (k, i) { var f = fit(want, k); if (f > best) { best = f; via = t.also[i]; } });
-      if (best > 0) hits.push({ n: t.n, via: via, s: best });
+      if (best > 0) hits.push({ n: t.n, via: t.cat ? "" : via, cat: t.cat, s: best - (t.cat ? 0.5 : 0) });
     });
     hits.sort(function (a, b) { return b.s - a.s || a.n.length - b.n.length; });
     shown = hits.slice(0, 8);
@@ -63,7 +62,7 @@
       var li = document.createElement("li"), name = document.createElement("span");
       li.id = "tool-suggestion-" + i; li.setAttribute("role", "option"); li.setAttribute("data-i", i); li.setAttribute("aria-selected", "false");
       name.textContent = h.n; li.appendChild(name);
-      if (h.via) { var also = document.createElement("small"); also.textContent = "also called " + h.via; li.appendChild(also); }
+      if (h.via || h.cat) { var also = document.createElement("small"); also.textContent = h.cat ? "all tools in this category" : "also called " + h.via; li.appendChild(also); }
       list.appendChild(li);
     });
     list.hidden = false; active = -1;

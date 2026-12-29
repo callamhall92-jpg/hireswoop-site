@@ -224,6 +224,40 @@ def typical_rates(rows: list[tuple[dict, dict]]) -> dict | None:
 TRADE = '<span class="pill">Trade account needed</span>'
 FURTHER = f'<span class="pill">Over {NEAR_MILES} miles away</span>'
 VAT_ADDED = 1.2
+# Search: the words people start from. A trade or kind of work points at a category; an everyday word is read as the catalogue's word for it;
+# a word that names nothing in particular shows every category.
+SEARCH_KEYS = {
+    "diggers-and-excavators": ["digging", "excavation", "groundworks", "groundwork", "earthmoving", "plant"],
+    "dumpers": ["dumpers"],
+    "compaction": ["compaction", "compacting"],
+    "concrete-and-mixing": ["concreting", "mixing", "screeding"],
+    "breakers-and-drills": ["demolition", "breaking", "drilling"],
+    "cutting-and-sawing": ["cutting", "sawing"],
+    "towers-and-ladders": ["ladders", "towers", "working at height", "height"],
+    "powered-access": ["access", "powered access", "access platform", "access equipment"],
+    "garden-and-landscaping": ["garden", "gardening", "landscaping", "landscape", "lawn", "grass", "hedge", "tree"],
+    "flooring": ["flooring", "floor"],
+    "cleaning": ["cleaning", "clean"],
+    "heating-cooling-and-drying": ["heating", "cooling", "cooler", "drying", "dryer", "drier"],
+    "generators-and-power": ["electrical", "electricity", "electrics"],
+    "lighting": ["lighting", "lights", "light"],
+    "pumps": ["pumps", "pumping"],
+    "lifting-and-handling": ["lifting", "handling", "moving"],
+    "plumbing-and-drains": ["plumbing", "plumber", "drainage", "blocked drain"],
+    "decorating": ["decorating", "decorator", "painting", "plastering"],
+    "welding": ["welding"],
+    "fencing-and-site-safety": ["fence", "fencing", "safety", "site safety"],
+    "trailers": ["trailers", "towing"],
+    "woodworking": ["woodworking", "woodwork", "wood", "carpentry", "joinery", "timber"],
+    "fixing-and-fastening": ["fixing", "fixings", "fastening"],
+    "surveying-and-measuring": ["surveying", "measuring", "measure", "tape measure"],
+    "site-equipment": ["site", "site equipment", "storage", "waste"],
+    "hand-tools": ["hand tools", "hand tool"],
+}
+SEARCH_WORDS = {"tiling": "tile", "scaffolding": "scaffold", "jetwash": "jet wash", "aircon": "air con", "whacker": "wacker", "hoover": "vacuum", "lawnmower": "lawn mower",
+                "strimming": "strimmer", "sanding": "sander", "karcher": "pressure washer", "jcb": "digger", "roofing": "roof", "paving": "paver", "mowing": "mower"}
+SEARCH_GENERIC = ["tool", "equipment", "machine", "machinery", "diy", "building", "builder", "electric", "petrol", "diesel", "cordless", "battery", "ga",      # "gas" as the search reads it: it drops a final s
+                  "power", "110v", "240v", "small", "large", "heavy", "big", "mini", "stuff", "kit"]
 NO_VAT = '<span class="pill">VAT not stated</span>'
 
 
@@ -1097,12 +1131,14 @@ class Site:
                 near[code] = best[1]
         places = {name: near[code] for name, code in PLACES.items() if code in near}
         index = {"tools": [{"n": t["name"], "u": f'/hire/{c["slug"]}/{t["slug"]}/', "s": t["slug"], "k": t.get("also") or []} for c in CATALOGUE for t in c["tools"]],
-                 "cats": [{"n": c["name"], "u": f'/hire/{c["slug"]}/'} for c in CATALOGUE],
+                 "cats": [{"n": c["name"], "u": f'/hire/{c["slug"]}/', "k": SEARCH_KEYS.get(c["slug"], []), "t": [order_of[t["slug"]] for t in c["tools"]]} for c in CATALOGUE],
+                 "words": SEARCH_WORDS, "generic": SEARCH_GENERIC,
                  "areas": [{"n": a["name"], "s": a["slug"], "d": a.get("districts") or [], "c": [round(x, 3) for x in self.centre[a["slug"]]]}
                            for a in self.live_areas() if a["slug"] in self.centre], "has": has, "near": near, "places": places}
         (self.out / "search.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")))
-        # The search box's suggestions as you type: tool names and their other names only, so it is a few kilobytes.
-        (self.out / "suggest.json").write_text(json.dumps([[t["name"], t.get("also") or []] for c in CATALOGUE for t in c["tools"]], ensure_ascii=False, separators=(",", ":")))
+        # The search box's suggestions as you type: tool and category names and their other names only, so it is a few kilobytes.
+        (self.out / "suggest.json").write_text(json.dumps([[t["name"], t.get("also") or []] for c in CATALOGUE for t in c["tools"]]
+                                                           + [[c["name"], SEARCH_KEYS.get(c["slug"], []), 1] for c in CATALOGUE], ensure_ascii=False, separators=(",", ":")))
         priced = sum(1 for s in self.suppliers if any(shown(p) for p in s.get("prices") or []))
         counts = (f"- Hire companies listed on {nice_date(self.updated)}: {len(self.suppliers):,} across {len(self.live_areas()):,} areas; {priced:,} publish prices\n"
                   if self.suppliers else "")

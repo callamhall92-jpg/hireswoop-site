@@ -458,7 +458,9 @@
       "stihl saw",
       "cut off saw",
       "petrol saw",
-      "con saw"
+      "con saw",
+      "stone saw",
+      "stone cutter"
      ]
     },
     {
@@ -1287,7 +1289,8 @@
       "compressor",
       "road compressor",
       "towable compressor",
-      "two tool compressor"
+      "two tool compressor",
+      "air tools"
      ]
     }
    ]
@@ -1312,7 +1315,8 @@
       "tripod light",
       "floodlight",
       "uplight",
-      "floor light"
+      "floor light",
+      "work lamp"
      ]
     },
     {
@@ -1754,7 +1758,8 @@
      "desc": "An airless sprayer for walls, ceilings, fences and render.",
      "also": [
       "airless sprayer",
-      "spray machine"
+      "spray machine",
+      "spray gun"
      ]
     },
     {

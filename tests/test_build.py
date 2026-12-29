@@ -432,5 +432,15 @@ def test_the_national_tool_page_carries_regional_prices_and_town_pages_link_to_i
 def test_the_search_box_has_tool_suggestions_to_draw_on(tmp_path):
     _, out = make(tmp_path)
     rows = json.loads((out / "suggest.json").read_text())
-    assert ["Sledgehammer", ["sledge hammer", "14lb sledge hammer", "sledge"]] in rows and len(rows) == sum(len(c["tools"]) for c in build.CATALOGUE)
+    assert ["Sledgehammer", ["sledge hammer", "14lb sledge hammer", "sledge"]] in rows and len(rows) == sum(len(c["tools"]) + 1 for c in build.CATALOGUE) and ["Hand tools", ["hand tools", "hand tool"], 1] in rows
     assert '<script src="/suggest.js' in read(out, "/") and (out / "suggest.js").exists()
+
+
+def test_search_starting_words_point_at_real_categories_and_catalogue_words(tmp_path):
+    _, out = make(tmp_path)
+    ix = json.loads((out / "search.json").read_text())
+    assert set(build.SEARCH_KEYS) <= {c["slug"] for c in build.CATALOGUE}
+    garden = next(c for c in ix["cats"] if c["u"] == "/hire/garden-and-landscaping/")
+    assert "gardening" in garden["k"] and ix["tools"][garden["t"][0]]["s"] == "rotavator"
+    names = " ".join(t["n"].lower() + " " + " ".join(t["k"]).lower() for t in ix["tools"])
+    assert all(any(w in names for w in v.split()) for v in ix["words"].values()) and "tool" in ix["generic"]
