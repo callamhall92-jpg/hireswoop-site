@@ -106,6 +106,12 @@ def order(p: dict) -> tuple:
     return (3, 0.0)
 
 
+def at_most(s: dict, p: dict) -> tuple:
+    """Where a price ranks: as `order`, with VAT added to a price from a company that does not say whether its prices include it."""
+    rank, value = order(p)
+    return (rank, value * VAT_ADDED if s.get("vat_not_stated") else value)
+
+
 def cells(p: dict) -> str:
     """Day, weekend and week cells. A "from" price with no stated period takes the day column, labelled as such."""
     if not money(p.get("day")) and money(p.get("from")):
@@ -217,6 +223,7 @@ def typical_rates(rows: list[tuple[dict, dict]]) -> dict | None:
 
 TRADE = '<span class="pill">Trade account needed</span>'
 FURTHER = f'<span class="pill">Over {NEAR_MILES} miles away</span>'
+VAT_ADDED = 1.2
 NO_VAT = '<span class="pill">VAT not stated</span>'
 
 
@@ -480,8 +487,8 @@ class Site:
                         break
                 nearest.update(extra)
             rows = list(nearest.values())
-        # Companies near the town come first; prices whose VAT basis is unknown cannot be ranked against the rest.
-        return sorted(rows, key=lambda r: (self.is_far(area, r[0]), bool(r[0].get("vat_not_stated")), order(r[1])))
+        # Companies near the town come first. A price whose VAT basis is not stated is ranked as if VAT still had to be added: the dearest it can be.
+        return sorted(rows, key=lambda r: (self.is_far(area, r[0]), at_most(r[0], r[1])))
 
     def is_far(self, area: str | None, s: dict) -> bool:
         return bool(area) and s["slug"] not in self.reach.get(area, {}) and s["slug"] in self.far.get(area, {})
@@ -501,8 +508,9 @@ class Site:
         out = [f'<div class="demo demo-wide"><div class="demo-head"><strong>{e(heading)}</strong></div>',
                '<div class="row row-head" aria-hidden="true"><span>Hire company</span><span>Day</span><span>Weekend</span><span>Week</span><span></span></div>']
         for i, (s, p) in enumerate(rows):
-            best = ' <span class="pill pill-good">Lowest day price</span>' if (i == 0 and money(p.get("day")) and not s.get("vat_not_stated")
-                                                                                   and sum(1 for t, q in rows if money(q.get("day")) and not t.get("vat_not_stated")) > 1) else ""
+            # Lowest whichever way the unstated VAT falls: at its dearest it is still no more than every other company's price as published.
+            others = [float(q["day"]) for t, q in rows[1:] if money(q.get("day"))]
+            best = ' <span class="pill pill-good">Lowest day price</span>' if (i == 0 and money(p.get("day")) and others and at_most(s, p)[1] <= min(others)) else ""
             best += f" {FURTHER}" if self.is_far(area, s) else ""
             best += f" {TRADE}" if s.get("trade_only") else ""
             best += f" {NO_VAT}" if s.get("vat_not_stated") else ""
@@ -522,7 +530,7 @@ class Site:
         if any(not money(p.get("day")) and money(p.get("from")) for _, p in rows):
             foot += " A \"from\" price is the company's lowest published rate for the tool; it does not say what hire period it covers."
         if any(s.get("vat_not_stated") for s, _ in rows):
-            foot = foot.replace("Prices include VAT.", "Prices include VAT, except where marked \"VAT not stated\": those companies do not say whether their prices include it, so they are shown as published and listed last.")
+            foot = foot.replace("Prices include VAT.", "Prices include VAT, except where marked \"VAT not stated\": those companies do not say whether their prices include it, so they are shown as published and ranked as if VAT still had to be added.")
         out.append(f'<p class="demo-foot">{foot}</p></div>')
         return "".join(out)
 

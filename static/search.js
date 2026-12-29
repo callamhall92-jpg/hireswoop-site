@@ -33,16 +33,32 @@
       if (slug) ix.areas.forEach(function (a) { if (a.s === slug) area = a; });
     }
     // ix.has holds, for each town, one bit per tool (in the order of ix.tools, four to a hex digit): set when that town has a comparison for it.
-    var bits = top && area && ix.has ? ix.has[area.s] : "", at = top ? ix.tools.indexOf(top) : -1;
-    var found = !!(bits && at > -1 && (parseInt(bits.charAt(at >> 2) || "0", 16) >> (at & 3)) & 1);
+    function has(t) {
+      var bits = t && area && ix.has ? ix.has[area.s] : "", at = t ? ix.tools.indexOf(t) : -1;
+      return !!(bits && at > -1 && (parseInt(bits.charAt(at >> 2) || "0", 16) >> (at & 3)) & 1);
+    }
+    // A word that fits several tools equally ("hammer": a breaker, a hammer drill, a nail gun) is not ours to guess: the visitor picks.
+    var tied = top && scored[0].s < 100 ? scored.filter(function (x) { return x.s === scored[0].s; }) : [];
+    var unsure = tied.length > 1, found = !unsure && has(top);
     try {
       var hooks = window.HS || {}, team = localStorage.getItem("hs_team") === "1";
       if (hooks.search_log_url && !team && navigator.sendBeacon) {
-        navigator.sendBeacon(hooks.search_log_url, JSON.stringify({ t: tool.toLowerCase(), a: d || (area ? area.s : place.replace(/\d/g, "")), m: top ? top.s : "", f: found }));
+        navigator.sendBeacon(hooks.search_log_url, JSON.stringify({ t: tool.toLowerCase(), a: d || (area ? area.s : place.replace(/\d/g, "")), m: top && !unsure ? top.s : "", f: found }));
       }
     } catch (e) {}
     if (found) { location.replace(top.u + area.s + "/"); return; }
     if (!tool && area) { location.replace("/tool-hire/" + area.s + "/"); return; }   // no tool given: every hire shop in or near that town
+    if (unsure) {
+      title.textContent = "Which did you mean?";
+      box.appendChild(el("p", "“" + tool + "” fits more than one tool" + (area ? ". Pick one to compare prices in and around " + area.n + "." : ". Pick one."), "lede"));
+      var picks = el("ul", null, "cats cats-wide");
+      tied.concat(scored.filter(function (x) { return tied.indexOf(x) < 0; }).slice(0, 4)).forEach(function (x) {
+        var there = has(x.t);
+        picks.appendChild(tile(x.t.n + " hire", there ? "Compare prices in and around " + area.n : "What it is and what to check before you hire", there ? x.t.u + area.s + "/" : x.t.u));
+      });
+      box.appendChild(picks);
+      return;
+    }
     title.textContent = "Results for " + (tool || "tool hire") + (near ? " near " + near : "");
     var quote = "/request-a-quote/?tool=" + encodeURIComponent(top ? top.n : tool) + "&near=" + encodeURIComponent(near);
     if (near) {

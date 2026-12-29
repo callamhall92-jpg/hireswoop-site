@@ -226,17 +226,22 @@ def test_from_and_week_only_prices_follow_day_rates_and_trade_only_is_marked(tmp
     assert "From £40" in company and "only to customers with a trade account" in company
 
 
-def test_prices_with_vat_not_stated_are_shown_last_and_labelled(tmp_path):
+def test_a_price_with_vat_not_stated_is_ranked_at_its_dearest_and_only_called_lowest_when_it_is_either_way(tmp_path):
     base = SAMPLE["suppliers"][0]
-    rows = [{**base, "slug": "known-co", "name": "Known Co", "prices": [{"tool": "mini-digger", "day": 120}]},
-            {**base, "slug": "other-co", "name": "Other Co", "prices": [{"tool": "mini-digger", "day": 130}]},
-            {**base, "slug": "unsaid-co", "name": "Unsaid Co", "vat_not_stated": True, "prices": [{"tool": "mini-digger", "day": 90}]}]
-    _, out = make(tmp_path, {**SAMPLE, "suppliers": rows})
-    page = read(out, f"/hire/diggers-and-excavators/mini-digger/{base['area']}/")
-    assert page.index("Known Co") < page.index("Other Co") < page.index("Unsaid Co")
-    assert "VAT not stated" in page and "listed last" in page and "from £120 a day" in page
-    assert page.index("Lowest day price") < page.index("Other Co")
+    def page_with(unsaid):
+        rows = [{**base, "slug": "known-co", "name": "Known Co", "prices": [{"tool": "mini-digger", "day": 120}]},
+                {**base, "slug": "other-co", "name": "Other Co", "prices": [{"tool": "mini-digger", "day": 130}]},
+                {**base, "slug": "unsaid-co", "name": "Unsaid Co", "vat_not_stated": True, "prices": [{"tool": "mini-digger", "day": unsaid}]}]
+        _, out = make(tmp_path / str(unsaid), {**SAMPLE, "suppliers": rows})
+        return out, read(out, f"/hire/diggers-and-excavators/mini-digger/{base['area']}/")
+    out, page = page_with(90)                                   # 108 with VAT added: lowest either way, so it leads and says so
+    assert page.index("Unsaid Co") < page.index("Lowest day price") < page.index("Known Co") < page.index("Other Co")
+    assert "VAT not stated" in page and "ranked as if VAT still had to be added" in page and "£90" in page and "£108" not in page
     assert "does not say whether its prices include VAT" in read(out, "/hire-companies/unsaid-co/")
+    _, page = page_with(110)                                    # 110 or 132: nobody can be called lowest
+    assert page.index("Known Co") < page.index("Other Co") < page.index("Unsaid Co") and "Lowest day price" not in page
+    _, page = page_with(125)                                    # dearer than Known Co either way
+    assert page.index("Known Co") < page.index("Lowest day price") < page.index("Other Co") < page.index("Unsaid Co")
 
 
 def test_a_company_placed_by_its_town_district_is_found_nearby(tmp_path):
