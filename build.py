@@ -415,8 +415,10 @@ def _versioned(match) -> str:
 
 
 class Site:
-    def __init__(self, cfg: dict, data: dict, out: Path):
+    def __init__(self, cfg: dict, data: dict, out: Path, seen: dict | None = None):
         self.data, self.out = data, out
+        self.seen = seen or {}                             # address -> [fingerprint, date last changed], from the last build (lastmod.json)
+        self.prints: dict[str, str] = {}
         self.base = (ROOT / "templates" / "base.html").read_text()
         self.paths: list[str] = []
         self.held_back = 0
@@ -487,6 +489,9 @@ class Site:
         target.write_text(_ASSET.sub(_versioned, text))
         if not private and index:
             self.paths.append(path)
+            # What the page says, leaving out today's date: the sitemap's "last changed" moves only when this does.
+            said = (title + "\n" + description + "\n" + body).replace("Checked " + nice_date(self.updated), "").replace("Updated " + nice_date(self.updated), "").replace(self.updated, "")
+            self.prints[path] = hashlib.sha1(said.encode()).hexdigest()[:12]
         elif not private:
             self.held_back += 1
 
@@ -1097,17 +1102,31 @@ class Site:
 
     def machine_files(self) -> None:
         cfg, site = self.cfg, self.cfg["site_url"]
+        # A search engine trusts "last changed" only if it is true, so a page keeps its date until what it says changes.
+        changed = {p: (self.seen[p][1] if self.seen.get(p, [None])[0] == self.prints.get(p) else self.updated) for p in self.paths}
+        (self.out / "lastmod.json").write_text(json.dumps({p: [self.prints.get(p, ""), changed[p]] for p in self.paths}, separators=(",", ":")))
+
         def urlset(paths: list[str]) -> str:
-            urls = "".join(f"<url><loc>{site}{p}</loc><lastmod>{self.updated}</lastmod></url>" for p in paths)
+            urls = "".join(f"<url><loc>{site}{p}</loc><lastmod>{changed[p]}</lastmod></url>" for p in paths)
             return f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n'
-        if len(self.paths) <= SITEMAP_MAX:
-            (self.out / "sitemap.xml").write_text(urlset(self.paths))
-        else:                                                   # past the per-file limit: sitemap.xml becomes an index of numbered files
-            parts = [self.paths[i:i + SITEMAP_MAX] for i in range(0, len(self.paths), SITEMAP_MAX)]
-            for i, part in enumerate(parts, 1):
-                (self.out / f"sitemap-{i}.xml").write_text(urlset(part))
-            items = "".join(f"<sitemap><loc>{site}/sitemap-{i}.xml</loc><lastmod>{self.updated}</lastmod></sitemap>" for i in range(1, len(parts) + 1))
-            (self.out / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{items}</sitemapindex>\n')
+
+        # One sitemap per kind of page, the pages that matter most first: the national tool, price and guide pages are a few hundred
+        # addresses that should not wait behind tens of thousands of town pages. Search Console then reports on each kind separately.
+        def kind(p: str) -> str:
+            if p.startswith("/hire-companies/") and p != "/hire-companies/":
+                return "companies"
+            if p.startswith("/tool-hire/") and p != "/tool-hire/":
+                return "towns"
+            return "local" if p.startswith("/hire/") and p.count("/") == 5 else "main"
+        files: list[tuple[str, list[str]]] = []
+        for name in ("main", "towns", "companies", "local"):
+            mine = [p for p in self.paths if kind(p) == name]
+            parts = [mine[i:i + SITEMAP_MAX] for i in range(0, len(mine), SITEMAP_MAX)]
+            files += [(f"sitemap-{name}.xml" if len(parts) == 1 else f"sitemap-{name}-{i}.xml", part) for i, part in enumerate(parts, 1)]
+        for name, part in files:
+            (self.out / name).write_text(urlset(part))
+        items = "".join(f"<sitemap><loc>{site}/{name}</loc><lastmod>{max(changed[p] for p in part)}</lastmod></sitemap>" for name, part in files)
+        (self.out / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{items}</sitemapindex>\n')
         if cfg.get("launched"):
             robots = ("User-agent: *\nAllow: /\n\n" + "".join(f"User-agent: {b}\nAllow: /\n\n" for b in AI_CRAWLERS) + f"Sitemap: {site}/sitemap.xml\n")
         else:
@@ -1211,7 +1230,13 @@ def main() -> int:
     if cfg.get("launched") and n < MIN_SUPPLIERS_WHEN_LIVE:
         print(f"Refusing to publish: only {n} hire companies in the data, which suggests a data fault.")
         return 1
-    site = Site(cfg, data, ROOT / "dist")
+    seen = {}
+    try:                                                    # when each page last changed, as the live site has it; without it every page is dated today
+        with urllib.request.urlopen(urllib.request.Request(cfg["site_url"] + "/lastmod.json", headers={"User-Agent": "hireswoop-site-build"}), timeout=60) as resp:
+            seen = json.loads(resp.read())
+    except Exception as err:
+        print(f"No record of when pages last changed ({err}): every page is dated today.")
+    site = Site(cfg, data, ROOT / "dist", seen if len(sys.argv) <= 1 else {})
     site.build()
     print(f"Held back from search engines as too thin: {site.held_back} pages. Tool pages with a cost guide: {site.cost_guides}.")
     print("Tool-in-town pages by (priced companies, unpriced companies), 3 = 3 or more:", dict(sorted(site.mix.items())))

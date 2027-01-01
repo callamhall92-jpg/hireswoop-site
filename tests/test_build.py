@@ -111,7 +111,7 @@ def test_hidden_from_search_engines_until_launched(tmp_path):
 
 def test_private_pages_are_never_indexed_measured_or_in_the_sitemap(tmp_path):
     site, out = make(tmp_path, launched=True, analytics_token="abc123")
-    sitemap = (out / "sitemap.xml").read_text()
+    sitemap = sitemaps(out)
     for path in ("/claim/", "/request-a-quote/", "/search/", "/404.html", "/confirmed/", "/unsubscribed/"):
         page = read(out, path)
         assert build.NOINDEX in page and "cloudflareinsights" not in page and f"{path}</loc>" not in sitemap
@@ -266,7 +266,7 @@ def test_search_works_by_town_alone_and_offers_the_visitors_location(tmp_path):
 
 def test_one_company_tool_pages_are_kept_out_of_search_and_real_choices_carry_a_price_range(tmp_path):
     site, out = make(tmp_path, launched=True)
-    sitemap = (out / "sitemap.xml").read_text()
+    sitemap = sitemaps(out)
     pages = [p for p in out.glob("hire/*/*/*/index.html")]
     assert pages
     for f in pages:
@@ -279,13 +279,37 @@ def test_one_company_tool_pages_are_kept_out_of_search_and_real_choices_carry_a_
     assert site.held_back + len(site.paths) > len(site.paths) or all('noindex' not in f.read_text() for f in pages)
 
 
-def test_a_long_sitemap_is_split_under_an_index(tmp_path, monkeypatch):
+def sitemaps(out) -> str:
+    """Every address the sitemaps list, whichever file it is in."""
+    index = (out / "sitemap.xml").read_text()
+    return "".join((out / name).read_text() for name in re.findall(r"<loc>[^<]*/(sitemap-[^<]+)</loc>", index))
+
+
+def test_sitemaps_are_one_per_kind_of_page_with_the_main_pages_first_and_split_when_long(tmp_path, monkeypatch):
     monkeypatch.setattr(build, "SITEMAP_MAX", 50)
     site, out = make(tmp_path, launched=True)
     index = (out / "sitemap.xml").read_text()
-    assert "<sitemapindex" in index and (out / "sitemap-1.xml").exists()
-    total = sum((out / f"sitemap-{i}.xml").read_text().count("<loc>") for i in range(1, index.count("<sitemap>") + 1))
-    assert total == len(site.paths)
+    names = re.findall(r"/(sitemap-[^<]+)</loc>", index)
+    assert "<sitemapindex" in index and names[0].startswith("sitemap-main") and any(n.startswith("sitemap-companies") for n in names)
+    assert sitemaps(out).count("<loc>") == len(site.paths) == len(set(site.paths))
+    main = "".join((out / n).read_text() for n in names if n.startswith("sitemap-main"))
+    assert "/hire/diggers-and-excavators/mini-digger/</loc>" in main and "/hire-companies/" + SAMPLE["suppliers"][0]["slug"] not in main
+
+
+def test_a_page_keeps_its_last_changed_date_until_what_it_says_changes(tmp_path):
+    first = build.Site({**CFG, "launched": True}, {**SAMPLE, "updated": "2027-01-01"}, tmp_path / "a" / "dist")
+    first.build()
+    seen = json.loads((tmp_path / "a" / "dist" / "lastmod.json").read_text())
+    assert set(seen) == set(first.paths) and all(v[1] == "2027-01-01" for v in seen.values())
+    dearer = json.loads(json.dumps(SAMPLE))
+    s0 = dearer["suppliers"][0]
+    s0["prices"][0]["day"] = s0["prices"][0]["day"] + 7
+    second = build.Site({**CFG, "launched": True}, {**dearer, "updated": "2027-01-09"}, tmp_path / "b" / "dist", seen)
+    second.build()
+    now = json.loads((tmp_path / "b" / "dist" / "lastmod.json").read_text())
+    company = f'/hire-companies/{s0["slug"]}/'
+    assert now[company][1] == "2027-01-09" and now["/how-it-works/"][1] == "2027-01-01"      # the company's page changed; a page that says the same keeps its date
+    assert f'{company}</loc><lastmod>2027-01-09' in sitemaps(tmp_path / "b" / "dist") and '/how-it-works/</loc><lastmod>2027-01-01' in sitemaps(tmp_path / "b" / "dist")
 
 
 def test_cost_guide_counts_each_company_once_and_needs_three():
